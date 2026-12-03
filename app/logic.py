@@ -183,7 +183,7 @@ def team_review_quality():
         tr = [r for r in rows if r["team"] == team]
         appealed = [r for r in tr if r["appealed"]]
         weekly = []
-        for w in range(1, 13):
+        for w in range(1, max(r["week"] for r in rows) + 1):
             wr = [r for r in tr if r["week"] == w]
             weekly.append({"week": w, "near_verbatim_pct": _rate(sum(r["draft_unchanged_pct"] >= thr for r in wr), len(wr)),
                            "contrary_opened_pct": _rate(sum(r["contrary_evidence_opened"] for r in wr), len(wr))})
@@ -219,30 +219,63 @@ def two_prop_z(x1, n1, x2, n2):
     return {"z": round(z, 2), "p_value": round(pval, 4)}
 
 
-def experiment():
-    rows = [r for r in HISTORY["decisions"] if r["in_experiment"]]
-    thr = POLICY["near_verbatim_threshold_pct"]
-    out = {}
-    for arm in ("control", "treatment"):
-        ar = [r for r in rows if r["arm"] == arm]
-        ap = [r for r in ar if r["appealed"]]
-        out[arm] = {
-            "decisions": len(ar),
-            "appealed": len(ap),
-            "overturned": sum(r["overturned"] for r in ap),
-            "overturn_rate_pct": _rate(sum(r["overturned"] for r in ap), len(ap)),
-            "near_verbatim_pct": _rate(sum(r["draft_unchanged_pct"] >= thr for r in ar), len(ar)),
-            "contrary_opened_pct": _rate(sum(r["contrary_evidence_opened"] for r in ar), len(ar)),
-            "avg_handling_minutes": round(sum(r["handling_minutes"] for r in ar) / len(ar), 1),
-        }
-    c, t = out["control"], out["treatment"]
+def _arm_stats(rows, thr):
+    ap = [r for r in rows if r["appealed"]]
     return {
-        "design": "Examiner-level randomization from week 7. Treatment sees the evidence-balance panel and release gate.",
-        "primary_metric": "Appeal overturn rate",
-        "arms": out,
+        "decisions": len(rows),
+        "appealed": len(ap),
+        "overturned": sum(r["overturned"] for r in ap),
+        "overturn_rate_pct": _rate(sum(r["overturned"] for r in ap), len(ap)),
+        "near_verbatim_pct": _rate(sum(r["draft_unchanged_pct"] >= thr for r in rows), len(rows)),
+        "contrary_opened_pct": _rate(sum(r["contrary_evidence_opened"] for r in rows), len(rows)),
+        "avg_handling_minutes": round(sum(r["handling_minutes"] for r in rows) / len(rows), 1) if rows else 0,
+    }
+
+
+def guardrail_status(added):
+    if added <= POLICY["guardrail_target_added_minutes"]:
+        return "within_target"
+    if added <= POLICY["guardrail_max_added_minutes"]:
+        return "over_target"
+    return "breached"
+
+
+ITERATION_NOTES = {
+    "v0.1": {"weeks": "7-12", "change": "Full gate: every high-weight finding for the claimant opened in a dialog, 60-second dwell guide."},
+    "v0.2": {"weeks": "13-16", "change": "Lighter gate: required findings pinned and shown inline in the reading pane, one-click 'Mark reviewed', 30-second dwell guide."},
+}
+
+
+def experiment_iteration(name):
+    thr = POLICY["near_verbatim_threshold_pct"]
+    rows = [r for r in HISTORY["decisions"] if r.get("iteration") == name]
+    arms = {arm: _arm_stats([r for r in rows if r["arm"] == arm], thr) for arm in ("control", "treatment")}
+    c, t = arms["control"], arms["treatment"]
+    added = round(t["avg_handling_minutes"] - c["avg_handling_minutes"], 1)
+    return {
+        "iteration": name,
+        **ITERATION_NOTES[name],
+        "arms": arms,
         "overturn_test": two_prop_z(t["overturned"], t["appealed"], c["overturned"], c["appealed"]),
-        "added_minutes_per_decision": round(t["avg_handling_minutes"] - c["avg_handling_minutes"], 1),
+        "added_minutes_per_decision": added,
+        "guardrail_status": guardrail_status(added),
+    }
+
+
+def experiment():
+    iterations = [experiment_iteration("v0.1"), experiment_iteration("v0.2")]
+    latest = iterations[-1]
+    return {
+        "design": "Examiner-level randomization from week 7, same split across iterations. Treatment sees the evidence-balance panel and release gate.",
+        "primary_metric": "Appeal overturn rate",
+        "current_iteration": latest["iteration"],
+        "arms": latest["arms"],
+        "overturn_test": latest["overturn_test"],
+        "added_minutes_per_decision": latest["added_minutes_per_decision"],
+        "guardrail_status": latest["guardrail_status"],
+        "guardrail_target_minutes": POLICY["guardrail_target_added_minutes"],
         "guardrail_max_added_minutes": POLICY["guardrail_max_added_minutes"],
+        "iterations": iterations,
         "note": "Synthetic data. Small samples; treat as a design demonstration, not a result.",
     }
 

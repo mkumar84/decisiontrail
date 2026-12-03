@@ -5,9 +5,11 @@ Planted story arcs (all synthetic):
      opens contrary evidence; their decisions are overturned on appeal more often.
   2. Outside-data skew: decisions that relied on social media signals hit cohort B
      (a synthetic test cohort) harder, creating an adverse-rate gap.
-  3. A/B experiment: from week 7, half of examiners see the evidence-balance panel and
-     release gate (treatment). Treatment lowers near-verbatim acceptance and overturns
-     at a small handling-time cost.
+  3. A/B experiment, two iterations on the same examiner split:
+     v0.1 (weeks 7-12): full gate. Cuts overturns but adds ~6 minutes per decision,
+       over the 5-minute target.
+     v0.2 (weeks 13-16): lighter gate. Only high-weight evidence for the claimant is
+       required, shown inline in the reading pane. Keeps most of the benefit at ~4 minutes.
 """
 import json
 import random
@@ -23,7 +25,7 @@ TEAMS = {
 }
 TREATMENT = {"EX-01", "EX-03", "EX-05", "EX-08", "EX-09", "EX-11"}
 START = date(2026, 8, 31)  # Monday, week 1
-WEEKS = 12
+WEEKS = 16
 ACTIONS = ["Denial", "Termination", "Termination at change of definition"]
 
 
@@ -39,6 +41,7 @@ for week in range(1, WEEKS + 1):
             for _ in range(random.randint(3, 5)):
                 n += 1
                 in_experiment = week >= 7
+                iteration = None if not in_experiment else ("v0.1" if week <= 12 else "v0.2")
                 arm = "treatment" if (in_experiment and ex in TREATMENT) else "control"
                 cohort = random.choices(["A", "B"], weights=[0.55, 0.45])[0]
                 outside = random.random() < (0.38 if cohort == "B" else 0.22)
@@ -50,7 +53,11 @@ for week in range(1, WEEKS + 1):
                     )[0]
 
                 stamp = ex == "EX-07"
-                if arm == "treatment":
+                if arm == "treatment" and iteration == "v0.2":
+                    unchanged = clamp(random.gauss(0.75, 0.11), 0.25, 0.97)
+                    contrary_opened = random.random() < 0.98
+                    minutes = clamp(random.gauss(28.8, 6), 12, 60)
+                elif arm == "treatment":
                     unchanged = clamp(random.gauss(0.72, 0.12), 0.25, 0.97)
                     contrary_opened = random.random() < 0.97
                     minutes = clamp(random.gauss(31, 7), 12, 60)
@@ -72,7 +79,7 @@ for week in range(1, WEEKS + 1):
                 if outside_type == "Social media":
                     p_over += 0.10
                 if arm == "treatment":
-                    p_over -= 0.05
+                    p_over -= 0.05 if iteration == "v0.1" else 0.04
                 overturned = appealed and random.random() < clamp(p_over, 0.02, 0.9)
 
                 d = START + timedelta(weeks=week - 1, days=random.randint(0, 4))
@@ -84,6 +91,7 @@ for week in range(1, WEEKS + 1):
                     "examiner": ex,
                     "arm": arm,
                     "in_experiment": in_experiment,
+                    "iteration": iteration,
                     "action": random.choice(ACTIONS),
                     "cohort": cohort,
                     "outside_data_used": outside,
@@ -105,7 +113,7 @@ reviews["B"]["reviewed"] = int(reviews["B"]["adverse"] / 0.255)
 out = {
     "note": "Synthetic decision history for Meridian Insurance Group (fictional). Cohorts A and B are synthetic test groups for bias testing, not real demographic data.",
     "teams": TEAMS,
-    "experiment": {"start_week": 7, "treatment_examiners": sorted(TREATMENT)},
+    "experiment": {"start_week": 7, "iterations": {"v0.1": [7, 12], "v0.2": [13, 16]}, "treatment_examiners": sorted(TREATMENT)},
     "cohort_reviews": reviews,
     "decisions": rows,
 }

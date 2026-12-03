@@ -76,3 +76,14 @@ def test_analytics():
     b = c.get("/analytics/bias").json()
     assert b["alert"] is True
     assert b["adverse_rate_ratio_excl_social_media"] > b["adverse_rate_ratio"]
+
+
+def test_experiment_iterations_and_guardrail():
+    c = client()
+    e = c.get("/analytics/experiment").json()
+    v1, v2 = e["iterations"]
+    assert (v1["iteration"], v2["iteration"]) == ("v0.1", "v0.2")
+    assert v1["guardrail_status"] == "over_target"
+    assert v2["guardrail_status"] == "within_target"
+    assert v2["added_minutes_per_decision"] < v1["added_minutes_per_decision"]
+    assert e["guardrail_target_minutes"] == 5 and e["guardrail_max_added_minutes"] == 7
