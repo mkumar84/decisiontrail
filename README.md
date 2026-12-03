@@ -6,6 +6,8 @@ AI claims platforms now read whole claim files, cite evidence to the page and dr
 
 Built in public by Mahesh as an AI product management case study. All data is synthetic, for the fictional **Meridian Insurance Group**. Not affiliated with any vendor or carrier.
 
+**Live app:** https://decisiontrail.lovable.app · **API:** https://api-production-76930ed6.up.railway.app/docs
+
 ## What it does
 
 | Module | What it does |
