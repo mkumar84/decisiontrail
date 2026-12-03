@@ -266,6 +266,8 @@ def packet(record_id: str, s: Session = Depends(db)):
     lines += ["", "## Outside data ledger"]
     for o in p["outside_data"] or [{"id": "-", "description": "None", "source_type": "", "legal_basis": "", "policy_status": "", "cited_in_current_letter": False}]:
         lines.append(f"- {o['id']} {o['description']} ({o['source_type']}): basis '{o['legal_basis']}', policy {o['policy_status']}, cited in letter: {'yes' if o['cited_in_current_letter'] else 'no'}")
+    lines += ["", "## Regulatory mapping"]
+    lines += [f"- {k}: {v}" for k, v in logic.POLICY["controls"].items()]
     lines += ["", "## Models", f"- {p['model']}", "", "## Final letter", "```", p["final_letter"], "```",
               "", "Synthetic demonstration record. Not legal advice."]
     return "\n".join(lines)

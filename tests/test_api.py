@@ -65,6 +65,7 @@ def test_gate_passes_after_real_review_and_record_chain():
     assert v == {"intact": True, "records": 2, "head": r2.json()["hash"]}
     pk = c.get(f"/records/{rec['record_id']}/packet").text
     assert "PASS G1" in pk and "Outside data ledger" in pk
+    assert "Quebec Law 25" in pk and "OSFI Guideline E-23" in pk
 
 
 def test_analytics():

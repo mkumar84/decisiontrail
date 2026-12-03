@@ -1,5 +1,5 @@
 {
-  "version": "2026.12-v0.2",
+  "version": "2026.12-v0.2.1",
   "near_verbatim_threshold_pct": 95,
   "coaching_flag_near_verbatim_rate_pct": 40,
   "rationale_min_sentences": 2,
@@ -10,8 +10,11 @@
   "guardrail_target_added_minutes": 5,
   "guardrail_max_added_minutes": 7,
   "controls": {
-    "NAIC-AIS": "NAIC Model Bulletin on the Use of AI Systems by Insurers (Dec 2023): governance, testing for unfair discrimination, human review of adverse decisions",
-    "CO-10-1-1": "Colorado SB21-169 and Regulation 10-1-1: governance of external consumer data and information sources",
+    "NAIC-AIS": "US: NAIC Model Bulletin on the Use of AI Systems by Insurers (Dec 2023): governance, testing for unfair discrimination, human review of adverse decisions",
+    "CO-10-1-1": "US: Colorado SB21-169 and Regulation 10-1-1: governance of external consumer data and information sources",
+    "QC-LAW25-12.1": "Canada: Quebec Law 25, s.12.1: duties for decisions based exclusively on automated processing; significant human involvement takes a decision outside them",
+    "OSFI-E-23": "Canada: OSFI Guideline E-23 Model Risk Management (effective May 1, 2027): AI/ML model governance across the lifecycle; third-party models under B-10",
+    "CCIR-FTC": "Canada: CCIR/CISRO Conduct of Insurance Business and Fair Treatment of Customers: insurer responsible for fair treatment across the product life cycle, including claims",
     "RECORD": "Litigation readiness: tamper-evident record of the human decision"
   }
 }

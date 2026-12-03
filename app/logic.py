@@ -132,14 +132,14 @@ def evaluate_gate(claim, events, letter, rationale):
     checks = [
         {"id": "G1", "name": "Contrary evidence reviewed", "passed": not missing,
          "detail": "All high-weight findings for the claimant were opened." if not missing else f"Open these findings first: {', '.join(missing)}.",
-         "control": "NAIC AI Bulletin: meaningful human review of adverse decisions"},
+         "control": "US: NAIC AI Bulletin (human review of adverse decisions) · Canada: Quebec Law 25 s.12.1 (significant human involvement), CCIR/CISRO fair treatment"},
         {"id": "G2", "name": "Rationale in examiner's own words",
          "passed": n_sent >= p["rationale_min_sentences"] and n_words >= p["rationale_min_words"] and overlap <= p["rationale_max_overlap_pct"],
          "detail": f"{n_sent} sentences, {n_words} words, {overlap}% copied from the AI draft (needs {p['rationale_min_sentences']}+ sentences, {p['rationale_min_words']}+ words, at most {p['rationale_max_overlap_pct']}% copied).",
-         "control": "Decision accountability and defensibility"},
+         "control": "Decision accountability · Canada: OSFI E-23 (model use and oversight) · Litigation readiness"},
         {"id": "G3", "name": "No blocked outside data relied on", "passed": not blocked,
          "detail": "Letter relies on no blocked outside source." if not blocked else f"Remove reliance on blocked source(s): {', '.join(blocked)}.",
-         "control": "Colorado SB21-169 / Reg. 10-1-1: governance of external consumer data"},
+         "control": "US: Colorado SB21-169 / Reg. 10-1-1 (external consumer data) · Canada: CCIR/CISRO fair treatment"},
     ]
     warnings = []
     if delta["near_verbatim"]:

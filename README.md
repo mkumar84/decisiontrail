@@ -16,6 +16,12 @@ The evidence side is maturing. The decision side is what regulators and courts t
 - Colorado SB21-169 and Regulation 10-1-1 require insurers to show how they test external consumer data, including in claims.
 - In bad-faith litigation, plaintiffs seek discovery into how AI was used and overseen.
 
+Canada has parallel expectations, and the synthetic claimants live in Ontario, British Columbia and Alberta:
+
+- Quebec Law 25, section 12.1 sets notice and explanation duties for decisions based exclusively on automated processing. Significant human involvement takes a decision outside those duties, so carriers need evidence that the human step was significant.
+- OSFI Guideline E-23 on model risk management applies to federally regulated insurers from May 1, 2027, with expectations for AI/ML and third-party models.
+- CCIR/CISRO guidance holds the insurer responsible for fair treatment of customers across the product life cycle, including claims.
+
 An audit log shows what the AI did. DecisionTrail records what the human did with it.
 
 ## Users and jobs to be done
@@ -36,7 +42,7 @@ An audit log shows what the AI did. DecisionTrail records what the human did wit
 | Release gate (v0.2) | An adverse letter is blocked until high-weight evidence for the claimant is reviewed (shown inline, one click), the rationale is in the examiner's own words (2+ sentences, 30+ words, at most 30% copied from the AI draft), and no blocked outside data is relied on. Approvals, reversals and referrals pass with no gate |
 | Draft delta | Flags letters 95% or more unchanged from the AI draft |
 | Sealed record | SHA-256 hash chain per decision: who, when, evidence viewed, rationale, model and policy versions |
-| Exam packet | Markdown packet mapped to NAIC and Colorado controls |
+| Exam packet | Markdown packet mapped to US (NAIC, Colorado) and Canadian (Quebec Law 25, OSFI E-23, CCIR/CISRO) controls |
 | Outside-data ledger | Source, legal basis, policy status, and whether the letter relies on it |
 | Team review quality | Team-level near-verbatim and contrary-evidence rates over 16 weeks |
 | Bias test | Adverse-rate ratio across synthetic cohorts, with and without social-media signals |
