@@ -1,0 +1,16 @@
+{
+  "version": "2026.12-demo",
+  "near_verbatim_threshold_pct": 95,
+  "coaching_flag_near_verbatim_rate_pct": 40,
+  "rationale_min_sentences": 2,
+  "rationale_min_words": 30,
+  "rationale_max_overlap_pct": 30,
+  "min_contrary_dwell_seconds": 60,
+  "adverse_rate_ratio_alert": 0.8,
+  "guardrail_max_added_minutes": 5,
+  "controls": {
+    "NAIC-AIS": "NAIC Model Bulletin on the Use of AI Systems by Insurers (Dec 2023): governance, testing for unfair discrimination, human review of adverse decisions",
+    "CO-10-1-1": "Colorado SB21-169 and Regulation 10-1-1: governance of external consumer data and information sources",
+    "RECORD": "Litigation readiness: tamper-evident record of the human decision"
+  }
+}

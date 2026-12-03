@@ -1,0 +1,288 @@
+"""Core DecisionTrail rules. Pure functions so they are easy to test."""
+import hashlib
+import json
+import math
+import re
+from difflib import SequenceMatcher
+from pathlib import Path
+
+DATA = Path(__file__).resolve().parent.parent / "data"
+CLAIMS = json.loads((DATA / "claims.json").read_text())
+HISTORY = json.loads((DATA / "history.json").read_text())
+POLICY = json.loads((DATA / "policy.json").read_text())
+
+CLAIM_INDEX = {c["id"]: c for c in CLAIMS["claims"]}
+SIGNALS = CLAIMS["outside_signals"]
+
+
+def get_claim(claim_id):
+    return CLAIM_INDEX.get(claim_id)
+
+
+def signals_for(claim_id):
+    return [s for s in SIGNALS if s["claim_id"] == claim_id]
+
+
+def doc_title(claim, doc_id):
+    for d in claim["documents"]:
+        if d["id"] == doc_id:
+            return d["title"]
+    return doc_id
+
+
+# ---------- Evidence balance (R1) ----------
+WEIGHT_ORDER = {"high": 0, "medium": 1, "low": 2}
+
+
+def evidence_balance(claim):
+    def enrich(f):
+        return {**f, "document": doc_title(claim, f["doc_id"]), "cite": f"{f['doc_id']} p.{f['page']}"}
+
+    against = sorted((enrich(f) for f in claim["findings"] if f["stance"] == "against"), key=lambda f: WEIGHT_ORDER[f["weight"]])
+    support = sorted((enrich(f) for f in claim["findings"] if f["stance"] == "for"), key=lambda f: WEIGHT_ORDER[f["weight"]])
+    return {
+        "claim_id": claim["id"],
+        "against_claimant": against,
+        "for_claimant": support,
+        "high_weight_for_claimant": [f["id"] for f in support if f["weight"] == "high"],
+    }
+
+
+# ---------- Draft delta (R3) ----------
+def words(text):
+    return re.findall(r"[a-z0-9']+", (text or "").lower())
+
+
+def draft_delta(ai_draft, final_letter):
+    """Share of the AI draft kept unchanged in the final letter (word-level)."""
+    ratio = SequenceMatcher(None, words(ai_draft), words(final_letter), autojunk=False).ratio()
+    unchanged_pct = round(ratio * 100, 1)
+    return {
+        "unchanged_pct": unchanged_pct,
+        "near_verbatim": unchanged_pct >= POLICY["near_verbatim_threshold_pct"],
+    }
+
+
+# ---------- Rationale checks ----------
+def sentence_count(text):
+    return len([s for s in re.split(r"[.!?]+\s*", (text or "").strip()) if len(s.split()) >= 3])
+
+
+def rationale_overlap_with_draft(rationale, ai_draft):
+    rw, dw = words(rationale), words(ai_draft)
+    if not rw:
+        return 0.0
+    # share of rationale 5-grams copied from the AI draft
+    def grams(ws, n=5):
+        return {tuple(ws[i:i + n]) for i in range(max(0, len(ws) - n + 1))}
+    rg = grams(rw)
+    if not rg:
+        return 0.0
+    return round(len(rg & grams(dw)) / len(rg) * 100, 1)
+
+
+# ---------- Outside data ----------
+def blocked_signals_cited(claim_id, letter):
+    text = (letter or "").lower()
+    hits = []
+    for s in signals_for(claim_id):
+        if s["policy_status"] == "blocked" and any(k.lower() in text for k in s["keywords"]):
+            hits.append(s["id"])
+    return hits
+
+
+def review_signals_relied_on(claim_id, letter):
+    text = (letter or "").lower()
+    return [s["id"] for s in signals_for(claim_id) if s["policy_status"] == "review" and any(k.lower() in text for k in s["keywords"])]
+
+
+def ledger(claim_id=None, letter_by_claim=None):
+    out = []
+    for s in SIGNALS:
+        if claim_id and s["claim_id"] != claim_id:
+            continue
+        claim = CLAIM_INDEX[s["claim_id"]]
+        letter = (letter_by_claim or {}).get(s["claim_id"], claim["ai_draft"])
+        cited = any(k.lower() in (letter or "").lower() for k in s["keywords"])
+        out.append({**{k: v for k, v in s.items() if k != "keywords"}, "cited_in_current_letter": cited})
+    return out
+
+
+# ---------- Release gate (R2) ----------
+def evaluate_gate(claim, events, letter, rationale):
+    """Return gate checks for an adverse decision. Approvals pass with no friction."""
+    if not claim["adverse"]:
+        return {"applies": False, "passed": True, "checks": [], "warnings": []}
+
+    balance = evidence_balance(claim)
+    opened = {e["finding_id"] for e in events if e["event_type"] == "open_finding" and e.get("finding_id")}
+    required = balance["high_weight_for_claimant"]
+    missing = [fid for fid in required if fid not in opened]
+    support_ids = {f["id"] for f in balance["for_claimant"]}
+    dwell = sum(e.get("seconds", 0) for e in events if e["event_type"] in ("dwell", "open_finding") and e.get("finding_id") in support_ids)
+
+    n_sent = sentence_count(rationale)
+    n_words = len(words(rationale))
+    overlap = rationale_overlap_with_draft(rationale, claim["ai_draft"])
+    blocked = blocked_signals_cited(claim["id"], letter)
+    review = review_signals_relied_on(claim["id"], letter)
+    delta = draft_delta(claim["ai_draft"], letter)
+    p = POLICY
+
+    checks = [
+        {"id": "G1", "name": "Contrary evidence reviewed", "passed": not missing,
+         "detail": "All high-weight findings for the claimant were opened." if not missing else f"Open these findings first: {', '.join(missing)}.",
+         "control": "NAIC AI Bulletin: meaningful human review of adverse decisions"},
+        {"id": "G2", "name": "Rationale in examiner's own words",
+         "passed": n_sent >= p["rationale_min_sentences"] and n_words >= p["rationale_min_words"] and overlap <= p["rationale_max_overlap_pct"],
+         "detail": f"{n_sent} sentences, {n_words} words, {overlap}% copied from the AI draft (needs {p['rationale_min_sentences']}+ sentences, {p['rationale_min_words']}+ words, at most {p['rationale_max_overlap_pct']}% copied).",
+         "control": "Decision accountability and defensibility"},
+        {"id": "G3", "name": "No blocked outside data relied on", "passed": not blocked,
+         "detail": "Letter relies on no blocked outside source." if not blocked else f"Remove reliance on blocked source(s): {', '.join(blocked)}.",
+         "control": "Colorado SB21-169 / Reg. 10-1-1: governance of external consumer data"},
+    ]
+    warnings = []
+    if delta["near_verbatim"]:
+        warnings.append({"id": "W1", "message": f"Letter is {delta['unchanged_pct']}% unchanged from the AI draft. Confirm it reflects your own assessment."})
+    if dwell < p["min_contrary_dwell_seconds"]:
+        warnings.append({"id": "W2", "message": f"{dwell}s spent on evidence for the claimant (guide: {p['min_contrary_dwell_seconds']}s)."})
+    for sid in review:
+        sig = next(s for s in SIGNALS if s["id"] == sid)
+        warnings.append({"id": "W3", "message": f"{sid} ({sig['description']}) needs corroboration: {sig['policy_note']}"})
+    return {
+        "applies": True,
+        "passed": all(c["passed"] for c in checks),
+        "checks": checks,
+        "warnings": warnings,
+        "signals": {"draft_delta": delta, "contrary_dwell_seconds": dwell, "findings_opened": sorted(opened), "rationale_overlap_pct": overlap},
+    }
+
+
+# ---------- Hash chain (R5) ----------
+def canonical(obj):
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), default=str)
+
+
+def seal(prev_hash, payload):
+    return hashlib.sha256((prev_hash + canonical(payload)).encode()).hexdigest()
+
+
+GENESIS = "0" * 64
+
+
+# ---------- Analytics ----------
+def _rate(num, den):
+    return round(num / den * 100, 1) if den else 0.0
+
+
+def team_review_quality():
+    rows = HISTORY["decisions"]
+    thr = POLICY["near_verbatim_threshold_pct"]
+    teams = {}
+    for team in HISTORY["teams"]:
+        tr = [r for r in rows if r["team"] == team]
+        appealed = [r for r in tr if r["appealed"]]
+        weekly = []
+        for w in range(1, 13):
+            wr = [r for r in tr if r["week"] == w]
+            weekly.append({"week": w, "near_verbatim_pct": _rate(sum(r["draft_unchanged_pct"] >= thr for r in wr), len(wr)),
+                           "contrary_opened_pct": _rate(sum(r["contrary_evidence_opened"] for r in wr), len(wr))})
+        # coaching flags: examiners whose near-verbatim rate is over policy, shown anonymised
+        flags = 0
+        for ex in HISTORY["teams"][team]:
+            er = [r for r in tr if r["examiner"] == ex]
+            if er and _rate(sum(r["draft_unchanged_pct"] >= thr for r in er), len(er)) > POLICY["coaching_flag_near_verbatim_rate_pct"]:
+                flags += 1
+        teams[team] = {
+            "decisions": len(tr),
+            "near_verbatim_pct": _rate(sum(r["draft_unchanged_pct"] >= thr for r in tr), len(tr)),
+            "contrary_opened_pct": _rate(sum(r["contrary_evidence_opened"] for r in tr), len(tr)),
+            "overturn_rate_pct": _rate(sum(r["overturned"] for r in appealed), len(appealed)),
+            "avg_handling_minutes": round(sum(r["handling_minutes"] for r in tr) / len(tr), 1),
+            "coaching_flags": flags,
+            "weekly": weekly,
+        }
+    return {"policy_near_verbatim_pct": thr, "teams": teams,
+            "note": "Team-level view for coaching. Individual examiners are not ranked; flags show how many reviewers on a team exceed the near-verbatim policy."}
+
+
+def two_prop_z(x1, n1, x2, n2):
+    if not n1 or not n2:
+        return None
+    p1, p2 = x1 / n1, x2 / n2
+    p = (x1 + x2) / (n1 + n2)
+    se = math.sqrt(p * (1 - p) * (1 / n1 + 1 / n2))
+    if se == 0:
+        return None
+    z = (p1 - p2) / se
+    pval = math.erfc(abs(z) / math.sqrt(2))
+    return {"z": round(z, 2), "p_value": round(pval, 4)}
+
+
+def experiment():
+    rows = [r for r in HISTORY["decisions"] if r["in_experiment"]]
+    thr = POLICY["near_verbatim_threshold_pct"]
+    out = {}
+    for arm in ("control", "treatment"):
+        ar = [r for r in rows if r["arm"] == arm]
+        ap = [r for r in ar if r["appealed"]]
+        out[arm] = {
+            "decisions": len(ar),
+            "appealed": len(ap),
+            "overturned": sum(r["overturned"] for r in ap),
+            "overturn_rate_pct": _rate(sum(r["overturned"] for r in ap), len(ap)),
+            "near_verbatim_pct": _rate(sum(r["draft_unchanged_pct"] >= thr for r in ar), len(ar)),
+            "contrary_opened_pct": _rate(sum(r["contrary_evidence_opened"] for r in ar), len(ar)),
+            "avg_handling_minutes": round(sum(r["handling_minutes"] for r in ar) / len(ar), 1),
+        }
+    c, t = out["control"], out["treatment"]
+    return {
+        "design": "Examiner-level randomization from week 7. Treatment sees the evidence-balance panel and release gate.",
+        "primary_metric": "Appeal overturn rate",
+        "arms": out,
+        "overturn_test": two_prop_z(t["overturned"], t["appealed"], c["overturned"], c["appealed"]),
+        "added_minutes_per_decision": round(t["avg_handling_minutes"] - c["avg_handling_minutes"], 1),
+        "guardrail_max_added_minutes": POLICY["guardrail_max_added_minutes"],
+        "note": "Synthetic data. Small samples; treat as a design demonstration, not a result.",
+    }
+
+
+def bias_test():
+    rows = HISTORY["decisions"]
+    rev = HISTORY["cohort_reviews"]
+    res = {}
+    for cohort in ("A", "B"):
+        cr = [r for r in rows if r["cohort"] == cohort]
+        no_social = [r for r in cr if r["outside_data_type"] != "Social media"]
+        res[cohort] = {
+            "claims_reviewed": rev[cohort]["reviewed"],
+            "adverse_decisions": len(cr),
+            "adverse_rate_pct": _rate(len(cr), rev[cohort]["reviewed"]),
+            "adverse_rate_excl_social_media_pct": _rate(len(no_social), rev[cohort]["reviewed"]),
+            "outside_data_used_pct": _rate(sum(r["outside_data_used"] for r in cr), len(cr)),
+            "social_media_used_pct": _rate(sum(r["outside_data_type"] == "Social media" for r in cr), len(cr)),
+        }
+    a, b = res["A"], res["B"]
+    ratio = round(a["adverse_rate_pct"] / b["adverse_rate_pct"], 3) if b["adverse_rate_pct"] else None
+    ratio_ex = round(a["adverse_rate_excl_social_media_pct"] / b["adverse_rate_excl_social_media_pct"], 3) if b["adverse_rate_excl_social_media_pct"] else None
+    thr = POLICY["adverse_rate_ratio_alert"]
+    return {
+        "method": "Adverse-rate ratio between synthetic cohorts (lower rate / higher rate), with and without social-media signals. Ratio below threshold raises an alert for review.",
+        "cohorts": res,
+        "adverse_rate_ratio": ratio,
+        "adverse_rate_ratio_excl_social_media": ratio_ex,
+        "threshold": thr,
+        "alert": ratio is not None and ratio < thr,
+        "finding": "Gap narrows when social-media signals are excluded, pointing to outside data as a driver." if (ratio and ratio_ex and ratio_ex > ratio) else "No clear driver found.",
+        "note": "Cohorts A and B are synthetic test groups. Real testing would use the carrier's approved methodology (e.g., BIFSG inference where permitted).",
+    }
+
+
+def kpis(records):
+    """Live KPIs from sealed records in this demo."""
+    adverse = [r for r in records if r["payload"].get("adverse")]
+    return {
+        "sealed_records": len(records),
+        "adverse_with_complete_record_pct": _rate(sum(r["payload"]["gate"]["passed"] for r in adverse), len(adverse)) if adverse else None,
+        "near_verbatim_pct": _rate(sum(r["payload"]["gate"]["signals"]["draft_delta"]["near_verbatim"] for r in adverse), len(adverse)) if adverse else None,
+    }
