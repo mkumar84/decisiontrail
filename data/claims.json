@@ -21,7 +21,7 @@
         {"id": "D2", "type": "FCE", "title": "Functional Capacity Evaluation", "author": "Northline Rehab", "date": "2026-06-03", "pages": 31},
         {"id": "D3", "type": "APS", "title": "Attending Physician Statement", "author": "Dr. L. Moreau, Spine Surgery", "date": "2026-09-22", "pages": 6},
         {"id": "D4", "type": "Imaging", "title": "Lumbar MRI with contrast", "author": "Lakeshore Imaging", "date": "2026-09-08", "pages": 3},
-        {"id": "D5", "type": "Outside data", "title": "Public social media post summary", "author": "OwlEnrich-style enrichment (simulated)", "date": "2026-08-02", "pages": 1}
+        {"id": "D5", "type": "Outside data", "title": "Public social media post summary", "author": "Third-party enrichment (simulated)", "date": "2026-08-02", "pages": 1}
       ],
       "findings": [
         {"id": "F1", "stance": "against", "weight": "high", "summary": "IME finds full-time sedentary capacity with position changes.", "doc_id": "D1", "page": 18, "excerpt": "Claimant can sustain sedentary work 8 hours per day with the ability to change position at will."},
