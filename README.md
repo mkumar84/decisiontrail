@@ -48,6 +48,16 @@ An audit log shows what the AI did. DecisionTrail records what the human did wit
 | Bias test | Adverse-rate ratio across synthetic cohorts, with and without social-media signals |
 | A/B experiment | Control vs treatment across two iterations, with a time guardrail |
 
+## What's new in v0.3
+
+Shaped by comments on the launch post and by public material on how claims AI evidence engines work:
+
+- Contradiction resolution log: when the evidence surfaces a conflict (an IME older than a new MRI, a caption contradicted by the full post), the examiner records how they resolved it before an adverse letter can go out (gate G4).
+- AI draft check: each statement in the AI draft is marked supported, misleading or unsupported against the cited findings, and the letter cannot keep a flagged statement (gate G5).
+- Rationale similarity across files: a warning when an examiner's rationale repeats one of their recent rationales, catching stock phrases the draft comparison misses (suggested by Shoaib Vohra).
+- OSFI E-23 view: each record now leads with model identity (inventory, risk rating, third-party status under B-10), evidence of effective challenge, and monitoring trends (prompted by a question from Danielle Bazely).
+- Ten synthetic claims across long-term and short-term disability, including one where ending benefits is the right call, plus seven seeded example decisions created through the same gate and hash chain.
+
 ## Quality bar, set before building
 
 - Primary metric: appeal overturn rate on adverse decisions.
