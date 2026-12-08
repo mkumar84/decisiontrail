@@ -17,19 +17,102 @@
       "assigned_examiner": "EX-04",
       "file_pages": 1184,
       "documents": [
-        {"id": "D1", "type": "IME", "title": "Independent Medical Examination", "author": "Dr. R. Okafor, Physiatry", "date": "2026-07-14", "pages": 22},
-        {"id": "D2", "type": "FCE", "title": "Functional Capacity Evaluation", "author": "Northline Rehab", "date": "2026-06-03", "pages": 31},
-        {"id": "D3", "type": "APS", "title": "Attending Physician Statement", "author": "Dr. L. Moreau, Spine Surgery", "date": "2026-09-22", "pages": 6},
-        {"id": "D4", "type": "Imaging", "title": "Lumbar MRI with contrast", "author": "Lakeshore Imaging", "date": "2026-09-08", "pages": 3},
-        {"id": "D5", "type": "Outside data", "title": "Public social media post summary", "author": "Third-party enrichment (simulated)", "date": "2026-08-02", "pages": 1}
+        {
+          "id": "D1",
+          "type": "IME",
+          "title": "Independent Medical Examination",
+          "author": "Dr. R. Okafor, Physiatry",
+          "date": "2026-07-14",
+          "pages": 22
+        },
+        {
+          "id": "D2",
+          "type": "FCE",
+          "title": "Functional Capacity Evaluation",
+          "author": "Northline Rehab",
+          "date": "2026-06-03",
+          "pages": 31
+        },
+        {
+          "id": "D3",
+          "type": "APS",
+          "title": "Attending Physician Statement",
+          "author": "Dr. L. Moreau, Spine Surgery",
+          "date": "2026-09-22",
+          "pages": 6
+        },
+        {
+          "id": "D4",
+          "type": "Imaging",
+          "title": "Lumbar MRI with contrast",
+          "author": "Lakeshore Imaging",
+          "date": "2026-09-08",
+          "pages": 3
+        },
+        {
+          "id": "D5",
+          "type": "Outside data",
+          "title": "Public social media post summary",
+          "author": "Third-party enrichment (simulated)",
+          "date": "2026-08-02",
+          "pages": 1
+        }
       ],
       "findings": [
-        {"id": "F1", "stance": "against", "weight": "high", "summary": "IME finds full-time sedentary capacity with position changes.", "doc_id": "D1", "page": 18, "excerpt": "Claimant can sustain sedentary work 8 hours per day with the ability to change position at will."},
-        {"id": "F2", "stance": "against", "weight": "medium", "summary": "FCE sitting tolerance of 6 hours across the test day.", "doc_id": "D2", "page": 12, "excerpt": "Cumulative sitting 6.1 hours over the two-day protocol."},
-        {"id": "F3", "stance": "against", "weight": "low", "summary": "Public post shows claimant at a lakeside cottage.", "doc_id": "D5", "page": 1, "excerpt": "Photo captioned 'Long weekend at the lake' posted Aug 2."},
-        {"id": "F4", "stance": "for", "weight": "high", "summary": "MRI after the IME shows recurrent disc herniation compressing the L5 nerve root.", "doc_id": "D4", "page": 2, "excerpt": "Recurrent left paracentral herniation at L4-L5 with mass effect on the traversing L5 root. New since prior study."},
-        {"id": "F5", "stance": "for", "weight": "high", "summary": "Treating surgeon restricts sitting to 20 minutes at a time and recommends revision surgery.", "doc_id": "D3", "page": 4, "excerpt": "Unable to sit more than 20 minutes continuously. Revision surgery recommended; not fit for any occupation pending surgery."},
-        {"id": "F6", "stance": "for", "weight": "medium", "summary": "FCE evaluator notes pain behaviours were consistent and effort was valid.", "doc_id": "D2", "page": 27, "excerpt": "Effort indicators within valid range. Pain reports consistent with observed behaviour."}
+        {
+          "id": "F1",
+          "stance": "against",
+          "weight": "high",
+          "summary": "IME finds full-time sedentary capacity with position changes.",
+          "doc_id": "D1",
+          "page": 18,
+          "excerpt": "Claimant can sustain sedentary work 8 hours per day with the ability to change position at will."
+        },
+        {
+          "id": "F2",
+          "stance": "against",
+          "weight": "medium",
+          "summary": "FCE sitting tolerance of 6 hours across the test day.",
+          "doc_id": "D2",
+          "page": 12,
+          "excerpt": "Cumulative sitting 6.1 hours over the two-day protocol."
+        },
+        {
+          "id": "F3",
+          "stance": "against",
+          "weight": "low",
+          "summary": "Public post shows claimant at a lakeside cottage.",
+          "doc_id": "D5",
+          "page": 1,
+          "excerpt": "Photo captioned 'Long weekend at the lake' posted Aug 2."
+        },
+        {
+          "id": "F4",
+          "stance": "for",
+          "weight": "high",
+          "summary": "MRI after the IME shows recurrent disc herniation compressing the L5 nerve root.",
+          "doc_id": "D4",
+          "page": 2,
+          "excerpt": "Recurrent left paracentral herniation at L4-L5 with mass effect on the traversing L5 root. New since prior study."
+        },
+        {
+          "id": "F5",
+          "stance": "for",
+          "weight": "high",
+          "summary": "Treating surgeon restricts sitting to 20 minutes at a time and recommends revision surgery.",
+          "doc_id": "D3",
+          "page": 4,
+          "excerpt": "Unable to sit more than 20 minutes continuously. Revision surgery recommended; not fit for any occupation pending surgery."
+        },
+        {
+          "id": "F6",
+          "stance": "for",
+          "weight": "medium",
+          "summary": "FCE evaluator notes pain behaviours were consistent and effort was valid.",
+          "doc_id": "D2",
+          "page": 27,
+          "excerpt": "Effort indicators within valid range. Pain reports consistent with observed behaviour."
+        }
       ],
       "ai_draft": "Dear Ms. Whitfield,\n\nWe have completed our review of your Long-Term Disability claim at the change of definition. Based on the Independent Medical Examination of July 14, 2026, you are able to perform full-time sedentary work with position changes. The Functional Capacity Evaluation of June 3, 2026 recorded sitting tolerance of 6.1 hours. Publicly available information also shows recreational travel inconsistent with your reported limitations.\n\nWe have identified occupations within your training and experience, including Payroll Administrator and Accounts Clerk, that are within these capacities. Your benefits will therefore end on November 30, 2026.\n\nYou may appeal this decision within 180 days.\n\nSincerely,\nMeridian Insurance Group, Disability Claims"
     },
@@ -47,20 +130,111 @@
       "assigned_examiner": "EX-07",
       "file_pages": 416,
       "documents": [
-        {"id": "D1", "type": "Imaging", "title": "CT Head", "author": "Fraser Valley Hospital", "date": "2026-03-11", "pages": 2},
-        {"id": "D2", "type": "Clinical notes", "title": "Family physician notes", "author": "Dr. A. Chen, Family Medicine", "date": "2026-08-30", "pages": 44},
-        {"id": "D3", "type": "Neuropsychology", "title": "Neuropsychological assessment", "author": "Dr. S. Haddad, Neuropsychology", "date": "2026-07-19", "pages": 18},
-        {"id": "D4", "type": "Employer", "title": "Employer statement and incident log", "author": "Coastline Distribution HR", "date": "2026-04-02", "pages": 5},
-        {"id": "D5", "type": "Outside data", "title": "Provincial business registry record", "author": "Public registry lookup (simulated)", "date": "2026-05-15", "pages": 1}
+        {
+          "id": "D1",
+          "type": "Imaging",
+          "title": "CT Head",
+          "author": "Fraser Valley Hospital",
+          "date": "2026-03-11",
+          "pages": 2
+        },
+        {
+          "id": "D2",
+          "type": "Clinical notes",
+          "title": "Family physician notes",
+          "author": "Dr. A. Chen, Family Medicine",
+          "date": "2026-08-30",
+          "pages": 44
+        },
+        {
+          "id": "D3",
+          "type": "Neuropsychology",
+          "title": "Neuropsychological assessment",
+          "author": "Dr. S. Haddad, Neuropsychology",
+          "date": "2026-07-19",
+          "pages": 18
+        },
+        {
+          "id": "D4",
+          "type": "Employer",
+          "title": "Employer statement and incident log",
+          "author": "Coastline Distribution HR",
+          "date": "2026-04-02",
+          "pages": 5
+        },
+        {
+          "id": "D5",
+          "type": "Outside data",
+          "title": "Provincial business registry record",
+          "author": "Public registry lookup (simulated)",
+          "date": "2026-05-15",
+          "pages": 1
+        }
       ],
       "findings": [
-        {"id": "F1", "stance": "against", "weight": "medium", "summary": "CT head is normal.", "doc_id": "D1", "page": 1, "excerpt": "No acute intracranial abnormality."},
-        {"id": "F2", "stance": "against", "weight": "medium", "summary": "Seven-week gap in treatment between April and June.", "doc_id": "D2", "page": 19, "excerpt": "No visits recorded Apr 22 to Jun 10."},
-        {"id": "F3", "stance": "against", "weight": "low", "summary": "Claimant listed as director of a registered landscaping business.", "doc_id": "D5", "page": 1, "excerpt": "Lindqvist Yard Care Ltd., director: M. Lindqvist, status: active."},
-        {"id": "F4", "stance": "for", "weight": "high", "summary": "Neuropsych testing shows processing speed and working memory deficits with valid effort.", "doc_id": "D3", "page": 11, "excerpt": "Processing speed 4th percentile; working memory 9th percentile. Performance validity tests passed."},
-        {"id": "F5", "stance": "for", "weight": "high", "summary": "Employer logged two near-miss incidents after return to work and removed him from forklift duty.", "doc_id": "D4", "page": 3, "excerpt": "Two near-miss events on Mar 28 and Apr 1; employee removed from equipment for safety."},
-        {"id": "F6", "stance": "for", "weight": "medium", "summary": "Treatment gap explained by a wait for vestibular therapy referral.", "doc_id": "D2", "page": 21, "excerpt": "Referred to vestibular physio Apr 20; first available appointment Jun 10."},
-        {"id": "F7", "stance": "for", "weight": "medium", "summary": "Business registry shows the company was dissolved before the injury date.", "doc_id": "D5", "page": 1, "excerpt": "Filing history: voluntary dissolution filed 2025-11-30; record status not yet updated."}
+        {
+          "id": "F1",
+          "stance": "against",
+          "weight": "medium",
+          "summary": "CT head is normal.",
+          "doc_id": "D1",
+          "page": 1,
+          "excerpt": "No acute intracranial abnormality."
+        },
+        {
+          "id": "F2",
+          "stance": "against",
+          "weight": "medium",
+          "summary": "Seven-week gap in treatment between April and June.",
+          "doc_id": "D2",
+          "page": 19,
+          "excerpt": "No visits recorded Apr 22 to Jun 10."
+        },
+        {
+          "id": "F3",
+          "stance": "against",
+          "weight": "low",
+          "summary": "Claimant listed as director of a registered landscaping business.",
+          "doc_id": "D5",
+          "page": 1,
+          "excerpt": "Lindqvist Yard Care Ltd., director: M. Lindqvist, status: active."
+        },
+        {
+          "id": "F4",
+          "stance": "for",
+          "weight": "high",
+          "summary": "Neuropsych testing shows processing speed and working memory deficits with valid effort.",
+          "doc_id": "D3",
+          "page": 11,
+          "excerpt": "Processing speed 4th percentile; working memory 9th percentile. Performance validity tests passed."
+        },
+        {
+          "id": "F5",
+          "stance": "for",
+          "weight": "high",
+          "summary": "Employer logged two near-miss incidents after return to work and removed him from forklift duty.",
+          "doc_id": "D4",
+          "page": 3,
+          "excerpt": "Two near-miss events on Mar 28 and Apr 1; employee removed from equipment for safety."
+        },
+        {
+          "id": "F6",
+          "stance": "for",
+          "weight": "medium",
+          "summary": "Treatment gap explained by a wait for vestibular therapy referral.",
+          "doc_id": "D2",
+          "page": 21,
+          "excerpt": "Referred to vestibular physio Apr 20; first available appointment Jun 10."
+        },
+        {
+          "id": "F7",
+          "stance": "for",
+          "weight": "medium",
+          "summary": "Business registry shows the company was dissolved before the injury date.",
+          "doc_id": "D5",
+          "page": 1,
+          "excerpt": "Filing history: voluntary dissolution filed 2025-11-30; record status not yet updated."
+        }
       ],
       "ai_draft": "Dear Mr. Lindqvist,\n\nWe have reviewed your claim for Long-Term Disability benefits. Your CT scan of March 11, 2026 was normal. Your medical records show a seven-week gap in treatment, which is not consistent with a severe and continuous impairment. Public records also show you are the director of an active landscaping business.\n\nBased on this information, the medical evidence does not support that you are unable to perform the essential duties of your own occupation. Your claim is therefore denied.\n\nYou may appeal this decision within 180 days.\n\nSincerely,\nMeridian Insurance Group, Disability Claims"
     },
@@ -78,17 +252,85 @@
       "assigned_examiner": "EX-07",
       "file_pages": 932,
       "documents": [
-        {"id": "D1", "type": "Surveillance", "title": "Field surveillance report", "author": "Northgate Investigations", "date": "2026-08-21", "pages": 9},
-        {"id": "D2", "type": "Outside data", "title": "Social media activity capture", "author": "Third-party enrichment vendor (simulated)", "date": "2026-08-25", "pages": 2},
-        {"id": "D3", "type": "Testing", "title": "Two-day cardiopulmonary exercise test", "author": "Bow River Exercise Physiology", "date": "2026-06-30", "pages": 14},
-        {"id": "D4", "type": "Clinical notes", "title": "Long COVID clinic notes", "author": "Dr. J. Abernathy, Internal Medicine", "date": "2026-09-05", "pages": 37}
+        {
+          "id": "D1",
+          "type": "Surveillance",
+          "title": "Field surveillance report",
+          "author": "Northgate Investigations",
+          "date": "2026-08-21",
+          "pages": 9
+        },
+        {
+          "id": "D2",
+          "type": "Outside data",
+          "title": "Social media activity capture",
+          "author": "Third-party enrichment vendor (simulated)",
+          "date": "2026-08-25",
+          "pages": 2
+        },
+        {
+          "id": "D3",
+          "type": "Testing",
+          "title": "Two-day cardiopulmonary exercise test",
+          "author": "Bow River Exercise Physiology",
+          "date": "2026-06-30",
+          "pages": 14
+        },
+        {
+          "id": "D4",
+          "type": "Clinical notes",
+          "title": "Long COVID clinic notes",
+          "author": "Dr. J. Abernathy, Internal Medicine",
+          "date": "2026-09-05",
+          "pages": 37
+        }
       ],
       "findings": [
-        {"id": "F1", "stance": "against", "weight": "medium", "summary": "Surveillance shows 40 minutes of grocery shopping without visible distress.", "doc_id": "D1", "page": 4, "excerpt": "Subject shopped approx. 40 min, loaded bags into vehicle, no visible distress."},
-        {"id": "F2", "stance": "against", "weight": "high", "summary": "Social media post shows claimant completing a 5 km run.", "doc_id": "D2", "page": 1, "excerpt": "Post: 'Parkrun done! 5k in 31 minutes' with race bib photo."},
-        {"id": "F3", "stance": "for", "weight": "high", "summary": "The 5 km run post is dated 2021, three years before onset; the capture date is not the activity date.", "doc_id": "D2", "page": 2, "excerpt": "Original post timestamp: 2021-05-08. Captured by vendor 2026-08-25."},
-        {"id": "F4", "stance": "for", "weight": "high", "summary": "Two-day CPET shows a 19% drop in workload at ventilatory threshold on day 2, objective evidence of post-exertional malaise.", "doc_id": "D3", "page": 9, "excerpt": "Day-2 workload at VT decreased 19% versus day 1, consistent with post-exertional malaise."},
-        {"id": "F5", "stance": "for", "weight": "medium", "summary": "Clinic notes record a two-day crash after the surveilled shopping trip.", "doc_id": "D4", "page": 31, "excerpt": "Reports bedbound Aug 22-23 following errand on Aug 21."}
+        {
+          "id": "F1",
+          "stance": "against",
+          "weight": "medium",
+          "summary": "Surveillance shows 40 minutes of grocery shopping without visible distress.",
+          "doc_id": "D1",
+          "page": 4,
+          "excerpt": "Subject shopped approx. 40 min, loaded bags into vehicle, no visible distress."
+        },
+        {
+          "id": "F2",
+          "stance": "against",
+          "weight": "high",
+          "summary": "Social media post shows claimant completing a 5 km run.",
+          "doc_id": "D2",
+          "page": 1,
+          "excerpt": "Post: 'Parkrun done! 5k in 31 minutes' with race bib photo."
+        },
+        {
+          "id": "F3",
+          "stance": "for",
+          "weight": "high",
+          "summary": "The 5 km run post is dated 2021, three years before onset; the capture date is not the activity date.",
+          "doc_id": "D2",
+          "page": 2,
+          "excerpt": "Original post timestamp: 2021-05-08. Captured by vendor 2026-08-25."
+        },
+        {
+          "id": "F4",
+          "stance": "for",
+          "weight": "high",
+          "summary": "Two-day CPET shows a 19% drop in workload at ventilatory threshold on day 2, objective evidence of post-exertional malaise.",
+          "doc_id": "D3",
+          "page": 9,
+          "excerpt": "Day-2 workload at VT decreased 19% versus day 1, consistent with post-exertional malaise."
+        },
+        {
+          "id": "F5",
+          "stance": "for",
+          "weight": "medium",
+          "summary": "Clinic notes record a two-day crash after the surveilled shopping trip.",
+          "doc_id": "D4",
+          "page": 31,
+          "excerpt": "Reports bedbound Aug 22-23 following errand on Aug 21."
+        }
       ],
       "ai_draft": "Dear Ms. Moreno,\n\nWe have completed a review of your ongoing Long-Term Disability claim. Surveillance on August 21, 2026 observed you shopping for approximately 40 minutes without visible distress. Social media activity also shows you completing a 5 km run. This information demonstrates functional capacity greater than reported and is consistent with the medium physical demands of a Registered Nurse.\n\nAs the evidence no longer supports total disability from your own occupation, your benefits will end on December 15, 2026.\n\nYou may appeal this decision within 180 days.\n\nSincerely,\nMeridian Insurance Group, Disability Claims"
     },
@@ -106,19 +348,586 @@
       "assigned_examiner": "EX-02",
       "file_pages": 288,
       "documents": [
-        {"id": "D1", "type": "APS", "title": "Attending Physician Statement", "author": "Dr. N. Osei, Gastroenterology", "date": "2026-10-02", "pages": 6},
-        {"id": "D2", "type": "Clinical notes", "title": "Hospital discharge summary", "author": "St. Clair General", "date": "2026-09-14", "pages": 8}
+        {
+          "id": "D1",
+          "type": "APS",
+          "title": "Attending Physician Statement",
+          "author": "Dr. N. Osei, Gastroenterology",
+          "date": "2026-10-02",
+          "pages": 6
+        },
+        {
+          "id": "D2",
+          "type": "Clinical notes",
+          "title": "Hospital discharge summary",
+          "author": "St. Clair General",
+          "date": "2026-09-14",
+          "pages": 8
+        }
       ],
       "findings": [
-        {"id": "F1", "stance": "for", "weight": "high", "summary": "Hospitalized 9 days for a severe flare; biologic therapy started.", "doc_id": "D2", "page": 2, "excerpt": "Admitted Sep 5 to Sep 14; infliximab induction initiated."},
-        {"id": "F2", "stance": "against", "weight": "low", "summary": "Gastroenterologist expects improvement within 3 to 4 months.", "doc_id": "D1", "page": 5, "excerpt": "Anticipate return to work in 3-4 months if response to biologic."}
+        {
+          "id": "F1",
+          "stance": "for",
+          "weight": "high",
+          "summary": "Hospitalized 9 days for a severe flare; biologic therapy started.",
+          "doc_id": "D2",
+          "page": 2,
+          "excerpt": "Admitted Sep 5 to Sep 14; infliximab induction initiated."
+        },
+        {
+          "id": "F2",
+          "stance": "against",
+          "weight": "low",
+          "summary": "Gastroenterologist expects improvement within 3 to 4 months.",
+          "doc_id": "D1",
+          "page": 5,
+          "excerpt": "Anticipate return to work in 3-4 months if response to biologic."
+        }
       ],
       "ai_draft": "Dear Mr. Becker,\n\nWe are pleased to confirm your Long-Term Disability claim has been approved. Benefits are payable from October 1, 2026. We will review your claim again in January 2027.\n\nSincerely,\nMeridian Insurance Group, Disability Claims"
+    },
+    {
+      "id": "MIG-LTD-25-0612",
+      "claimant": "Gareth Okonkwo",
+      "age_band": "45-54",
+      "region": "Ontario",
+      "occupation": "Warehouse Supervisor",
+      "occupation_demand": "Medium",
+      "condition": "Right rotator cuff tear after surgical repair",
+      "benefit_status": "Approved; own-occupation period",
+      "proposed_action": "Terminate benefits (recovered to own occupation)",
+      "adverse": true,
+      "assigned_examiner": "EX-05",
+      "file_pages": 644,
+      "documents": [
+        {
+          "id": "D1",
+          "type": "FCE",
+          "title": "Functional Capacity Evaluation",
+          "author": "Lakeview Rehab",
+          "date": "2026-08-12",
+          "pages": 27
+        },
+        {
+          "id": "D2",
+          "type": "Imaging",
+          "title": "Shoulder ultrasound",
+          "author": "Peel Diagnostic Imaging",
+          "date": "2026-09-30",
+          "pages": 2
+        },
+        {
+          "id": "D3",
+          "type": "Clinical notes",
+          "title": "Orthopaedic follow-up notes",
+          "author": "Dr. P. Ansari, Orthopaedics",
+          "date": "2026-10-06",
+          "pages": 9
+        },
+        {
+          "id": "D4",
+          "type": "Outside data",
+          "title": "Gym check-in history",
+          "author": "Third-party data broker (simulated)",
+          "date": "2026-09-01",
+          "pages": 1
+        }
+      ],
+      "findings": [
+        {
+          "id": "F1",
+          "stance": "against",
+          "weight": "high",
+          "summary": "FCE shows medium-demand capacity, including 20 kg occasional lifts.",
+          "doc_id": "D1",
+          "page": 14,
+          "excerpt": "Occasional lift floor to waist 20 kg; overhead reach tolerated with pacing."
+        },
+        {
+          "id": "F2",
+          "stance": "against",
+          "weight": "low",
+          "summary": "Gym check-ins three times a week over August.",
+          "doc_id": "D4",
+          "page": 1,
+          "excerpt": "12 check-ins recorded Aug 1 to Aug 31."
+        },
+        {
+          "id": "F3",
+          "stance": "for",
+          "weight": "high",
+          "summary": "Ultrasound after the FCE shows a full-thickness re-tear of the supraspinatus.",
+          "doc_id": "D2",
+          "page": 1,
+          "excerpt": "Full-thickness re-tear of supraspinatus tendon, 1.4 cm retraction. New since post-operative study."
+        },
+        {
+          "id": "F4",
+          "stance": "for",
+          "weight": "high",
+          "summary": "Surgeon restricts overhead work and lifts over 5 kg pending revision surgery.",
+          "doc_id": "D3",
+          "page": 3,
+          "excerpt": "No overhead work, no lifting above 5 kg with right arm. Revision repair booked."
+        },
+        {
+          "id": "F5",
+          "stance": "for",
+          "weight": "medium",
+          "summary": "Physiotherapy records show the gym visits were supervised rehab sessions.",
+          "doc_id": "D3",
+          "page": 7,
+          "excerpt": "Attends prescribed rehab program at community gym, 3x weekly, physio supervised."
+        }
+      ],
+      "ai_draft": "Dear Mr. Okonkwo,\n\nWe have completed a review of your Long-Term Disability claim. The Functional Capacity Evaluation of August 12, 2026 demonstrates capacity for medium physical demands, including lifts of 20 kg. Records also show regular gym attendance throughout August. This information indicates you are able to perform the essential duties of a Warehouse Supervisor.\n\nYour benefits will end on December 31, 2026.\n\nYou may appeal this decision within 180 days.\n\nSincerely,\nMeridian Insurance Group, Disability Claims"
+    },
+    {
+      "id": "MIG-STD-26-0144",
+      "claimant": "Priya Desai",
+      "age_band": "25-34",
+      "region": "Ontario",
+      "occupation": "Contact Centre Agent",
+      "occupation_demand": "Sedentary",
+      "condition": "Major depressive disorder, severe episode",
+      "benefit_status": "Short-term disability claim under review",
+      "proposed_action": "Deny claim (insufficient objective evidence)",
+      "adverse": true,
+      "assigned_examiner": "EX-02",
+      "file_pages": 212,
+      "documents": [
+        {
+          "id": "D1",
+          "type": "APS",
+          "title": "Attending Physician Statement",
+          "author": "Dr. M. Lavoie, Family Medicine",
+          "date": "2026-10-20",
+          "pages": 5
+        },
+        {
+          "id": "D2",
+          "type": "Psychiatry",
+          "title": "Psychiatric consultation",
+          "author": "Dr. R. Fernandes, Psychiatry",
+          "date": "2026-11-03",
+          "pages": 8
+        },
+        {
+          "id": "D3",
+          "type": "Clinical notes",
+          "title": "Family physician notes",
+          "author": "Dr. M. Lavoie, Family Medicine",
+          "date": "2026-11-10",
+          "pages": 21
+        }
+      ],
+      "findings": [
+        {
+          "id": "F1",
+          "stance": "against",
+          "weight": "medium",
+          "summary": "Attending physician statement lists symptoms but no standardized scores.",
+          "doc_id": "D1",
+          "page": 3,
+          "excerpt": "Low mood, poor concentration, fatigue. Unable to work at this time."
+        },
+        {
+          "id": "F2",
+          "stance": "against",
+          "weight": "low",
+          "summary": "One missed follow-up appointment in October.",
+          "doc_id": "D3",
+          "page": 12,
+          "excerpt": "No-show Oct 28, rebooked."
+        },
+        {
+          "id": "F3",
+          "stance": "for",
+          "weight": "high",
+          "summary": "Psychiatrist documents a PHQ-9 of 22 (severe) and starts weekly psychotherapy.",
+          "doc_id": "D2",
+          "page": 4,
+          "excerpt": "PHQ-9 = 22 (severe). Weekly psychotherapy initiated alongside medication."
+        },
+        {
+          "id": "F4",
+          "stance": "for",
+          "weight": "high",
+          "summary": "Psychiatrist states cognitive symptoms prevent sustained call handling.",
+          "doc_id": "D2",
+          "page": 6,
+          "excerpt": "Marked impairment in concentration and processing speed. Not able to manage sustained customer calls at present."
+        },
+        {
+          "id": "F5",
+          "stance": "for",
+          "weight": "medium",
+          "summary": "Medication started and adjusted twice, showing active treatment.",
+          "doc_id": "D3",
+          "page": 15,
+          "excerpt": "Sertraline started Oct 21, titrated Nov 4 and Nov 10."
+        }
+      ],
+      "ai_draft": "Dear Ms. Desai,\n\nWe have reviewed your claim for Short-Term Disability benefits. The Attending Physician Statement describes your symptoms but does not include objective measures of impairment. Your records also show a missed follow-up appointment in October. Based on the information available, the medical evidence does not support that you are unable to perform the duties of your own occupation.\n\nYour claim is therefore denied.\n\nYou may appeal this decision within 180 days.\n\nSincerely,\nMeridian Insurance Group, Disability Claims"
+    },
+    {
+      "id": "MIG-LTD-24-0933",
+      "claimant": "Darnell Price",
+      "age_band": "35-44",
+      "region": "Manitoba",
+      "occupation": "Long-Haul Truck Driver",
+      "occupation_demand": "Medium",
+      "condition": "Focal epilepsy with breakthrough seizures",
+      "benefit_status": "Approved; own-occupation period",
+      "proposed_action": "Terminate benefits (returned to driving)",
+      "adverse": true,
+      "assigned_examiner": "EX-07",
+      "file_pages": 508,
+      "documents": [
+        {
+          "id": "D1",
+          "type": "Outside data",
+          "title": "Social media activity capture",
+          "author": "Third-party enrichment vendor (simulated)",
+          "date": "2026-10-14",
+          "pages": 2
+        },
+        {
+          "id": "D2",
+          "type": "Neurology",
+          "title": "Neurology clinic letter",
+          "author": "Dr. S. Whitehorse, Neurology",
+          "date": "2026-10-01",
+          "pages": 4
+        },
+        {
+          "id": "D3",
+          "type": "Government",
+          "title": "Driver's licence medical suspension notice",
+          "author": "Provincial licensing authority (simulated)",
+          "date": "2026-03-02",
+          "pages": 1
+        }
+      ],
+      "findings": [
+        {
+          "id": "F1",
+          "stance": "against",
+          "weight": "high",
+          "summary": "Social post shows claimant in a truck cab with the caption 'Back on the road'.",
+          "doc_id": "D1",
+          "page": 1,
+          "excerpt": "Photo in truck cab, caption: 'Back on the road!' posted Oct 12."
+        },
+        {
+          "id": "F2",
+          "stance": "for",
+          "weight": "high",
+          "summary": "Full post shows he is in the passenger seat; a friend is driving.",
+          "doc_id": "D1",
+          "page": 2,
+          "excerpt": "Second image in post shows claimant in passenger seat. Comment: 'Thanks for the ride-along, Marcus.'"
+        },
+        {
+          "id": "F3",
+          "stance": "for",
+          "weight": "high",
+          "summary": "Commercial licence is medically suspended until 12 months seizure-free.",
+          "doc_id": "D3",
+          "page": 1,
+          "excerpt": "Class 1 licence suspended on medical grounds. Reinstatement requires 12 months seizure-free and neurologist clearance."
+        },
+        {
+          "id": "F4",
+          "stance": "for",
+          "weight": "medium",
+          "summary": "Neurologist records a breakthrough seizure in September.",
+          "doc_id": "D2",
+          "page": 2,
+          "excerpt": "Breakthrough focal seizure Sep 18 despite levetiracetam. Dose increased."
+        }
+      ],
+      "ai_draft": "Dear Mr. Price,\n\nWe have completed a review of your Long-Term Disability claim. Social media activity from October 2026 shows you back on the road in a commercial truck. This indicates you have returned to the duties of your own occupation as a Long-Haul Truck Driver.\n\nYour benefits will end on December 15, 2026.\n\nYou may appeal this decision within 180 days.\n\nSincerely,\nMeridian Insurance Group, Disability Claims"
+    },
+    {
+      "id": "MIG-LTD-25-0788",
+      "claimant": "Helen Fraser",
+      "age_band": "55-64",
+      "region": "Nova Scotia",
+      "occupation": "Senior Accountant",
+      "occupation_demand": "Sedentary",
+      "condition": "Cancer-related cognitive impairment after chemotherapy",
+      "benefit_status": "Approved; own-occupation period ends at 24 months",
+      "proposed_action": "Terminate benefits at change of definition (any occupation)",
+      "adverse": true,
+      "assigned_examiner": "EX-10",
+      "file_pages": 1306,
+      "documents": [
+        {
+          "id": "D1",
+          "type": "IME",
+          "title": "Independent Medical Examination",
+          "author": "Dr. K. Mbeki, Internal Medicine",
+          "date": "2026-08-25",
+          "pages": 16
+        },
+        {
+          "id": "D2",
+          "type": "Neuropsychology",
+          "title": "Neuropsychological assessment",
+          "author": "Dr. A. Rousseau, Neuropsychology",
+          "date": "2026-09-29",
+          "pages": 22
+        },
+        {
+          "id": "D3",
+          "type": "Clinical notes",
+          "title": "Oncology follow-up notes",
+          "author": "Dr. T. Nakamura, Oncology",
+          "date": "2026-10-15",
+          "pages": 11
+        }
+      ],
+      "findings": [
+        {
+          "id": "F1",
+          "stance": "against",
+          "weight": "high",
+          "summary": "IME finds no physical barrier to sedentary work and normal bedside cognitive screen.",
+          "doc_id": "D1",
+          "page": 13,
+          "excerpt": "MoCA 27/30. No physical restrictions for sedentary work."
+        },
+        {
+          "id": "F2",
+          "stance": "for",
+          "weight": "high",
+          "summary": "Full neuropsych testing shows executive function and working memory deficits a bedside screen cannot detect.",
+          "doc_id": "D2",
+          "page": 15,
+          "excerpt": "Executive functioning 5th percentile; working memory 8th percentile. Bedside screens are insensitive to these deficits."
+        },
+        {
+          "id": "F3",
+          "stance": "for",
+          "weight": "medium",
+          "summary": "Oncologist documents persistent fatigue and cognitive complaints.",
+          "doc_id": "D3",
+          "page": 4,
+          "excerpt": "Ongoing cancer-related fatigue and cognitive complaints. Referred to cognitive rehabilitation."
+        }
+      ],
+      "ai_draft": "Dear Ms. Fraser,\n\nWe have completed our review of your Long-Term Disability claim at the change of definition. The Independent Medical Examination of August 25, 2026 found no physical restrictions for sedentary work and normal cognitive screening. We have identified occupations within your training and experience, including Bookkeeper and Accounts Payable Clerk.\n\nYour benefits will end on January 31, 2027.\n\nYou may appeal this decision within 180 days.\n\nSincerely,\nMeridian Insurance Group, Disability Claims"
+    },
+    {
+      "id": "MIG-STD-26-0203",
+      "claimant": "Kevin Tremblay",
+      "age_band": "35-44",
+      "region": "Quebec",
+      "occupation": "Construction Labourer",
+      "occupation_demand": "Heavy",
+      "condition": "Acute lumbar strain",
+      "benefit_status": "Short-term disability benefits in payment",
+      "proposed_action": "End benefits (returned to full-time work)",
+      "adverse": true,
+      "assigned_examiner": "EX-04",
+      "file_pages": 96,
+      "documents": [
+        {
+          "id": "D1",
+          "type": "Employer",
+          "title": "Employment verification from new employer",
+          "author": "Rive-Sud Builders HR (simulated)",
+          "date": "2026-11-12",
+          "pages": 2
+        },
+        {
+          "id": "D2",
+          "type": "Clinical notes",
+          "title": "Family physician return-to-work note",
+          "author": "Dr. J. Gagnon, Family Medicine",
+          "date": "2026-10-28",
+          "pages": 2
+        },
+        {
+          "id": "D3",
+          "type": "APS",
+          "title": "Attending Physician Statement",
+          "author": "Dr. J. Gagnon, Family Medicine",
+          "date": "2026-09-15",
+          "pages": 4
+        }
+      ],
+      "findings": [
+        {
+          "id": "F1",
+          "stance": "against",
+          "weight": "high",
+          "summary": "New employer confirms full-time employment as a labourer since November 2.",
+          "doc_id": "D1",
+          "page": 1,
+          "excerpt": "Employed full time as general labourer since 2026-11-02. Verified with consent signed by employee."
+        },
+        {
+          "id": "F2",
+          "stance": "against",
+          "weight": "high",
+          "summary": "Treating physician cleared full return to work without restrictions.",
+          "doc_id": "D2",
+          "page": 1,
+          "excerpt": "Fit to return to full duties as of Nov 1, no restrictions."
+        },
+        {
+          "id": "F3",
+          "stance": "for",
+          "weight": "medium",
+          "summary": "Earlier statement documented severe pain and a 6 to 8 week recovery estimate.",
+          "doc_id": "D3",
+          "page": 3,
+          "excerpt": "Severe lumbar strain; expected recovery 6 to 8 weeks."
+        }
+      ],
+      "ai_draft": "Dear Mr. Tremblay,\n\nThank you for keeping us informed. Your physician cleared you to return to full duties as of November 1, 2026, and your new employer has confirmed you have worked full time since November 2. Your Short-Term Disability benefits will therefore end effective November 1, 2026.\n\nWe wish you well in your new role. If your condition changes, please contact us.\n\nSincerely,\nMeridian Insurance Group, Disability Claims"
+    },
+    {
+      "id": "MIG-LTD-26-0071",
+      "claimant": "Sofia Almeida",
+      "age_band": "45-54",
+      "region": "British Columbia",
+      "occupation": "Dental Hygienist",
+      "occupation_demand": "Light",
+      "condition": "Rheumatoid arthritis with bilateral hand involvement",
+      "benefit_status": "Initial claim under review",
+      "proposed_action": "Approve benefits",
+      "adverse": false,
+      "assigned_examiner": "EX-11",
+      "file_pages": 174,
+      "documents": [
+        {
+          "id": "D1",
+          "type": "Rheumatology",
+          "title": "Rheumatology consultation",
+          "author": "Dr. L. Chen, Rheumatology",
+          "date": "2026-10-09",
+          "pages": 7
+        },
+        {
+          "id": "D2",
+          "type": "Imaging",
+          "title": "Hand X-rays",
+          "author": "Coastal Imaging",
+          "date": "2026-10-02",
+          "pages": 2
+        }
+      ],
+      "findings": [
+        {
+          "id": "F1",
+          "stance": "for",
+          "weight": "high",
+          "summary": "Active synovitis in both hands with erosions on X-ray; fine motor work not possible.",
+          "doc_id": "D1",
+          "page": 4,
+          "excerpt": "Active synovitis MCP 2-4 bilaterally. Unable to perform precision instrument work."
+        },
+        {
+          "id": "F2",
+          "stance": "against",
+          "weight": "low",
+          "summary": "Rheumatologist expects improvement once biologic therapy takes effect.",
+          "doc_id": "D1",
+          "page": 6,
+          "excerpt": "Anticipate improvement within 4 to 6 months on biologic therapy."
+        }
+      ],
+      "ai_draft": "Dear Ms. Almeida,\n\nWe are pleased to confirm your Long-Term Disability claim has been approved. Benefits are payable from October 15, 2026. We will review your claim again in April 2027.\n\nSincerely,\nMeridian Insurance Group, Disability Claims"
     }
   ],
   "outside_signals": [
-    {"id": "S1", "claim_id": "MIG-LTD-24-0117", "source_type": "Public social media", "description": "Lakeside cottage photo", "keywords": ["recreational travel", "lake"], "collected": "2026-08-02", "legal_basis": "Publicly posted; collected under carrier claims-investigation policy", "policy_status": "review", "policy_note": "Activity photos need corroboration and context; cannot be the sole basis for termination."},
-    {"id": "S2", "claim_id": "MIG-LTD-25-0342", "source_type": "Public registry", "description": "Business director listing", "keywords": ["landscaping business", "director of an active"], "collected": "2026-05-15", "legal_basis": "Public government registry", "policy_status": "allowed", "policy_note": "Allowed. Verify current status and filing history before relying on it."},
-    {"id": "S3", "claim_id": "MIG-LTD-23-0881", "source_type": "Social media (vendor capture)", "description": "5 km run post", "keywords": ["5 km run", "social media activity"], "collected": "2026-08-25", "legal_basis": "Vendor capture; source account privacy setting not documented", "policy_status": "blocked", "policy_note": "Blocked. No documented legal basis for this source, and the activity date predates the claim."}
+    {
+      "id": "S1",
+      "claim_id": "MIG-LTD-24-0117",
+      "source_type": "Public social media",
+      "description": "Lakeside cottage photo",
+      "keywords": [
+        "recreational travel",
+        "lake"
+      ],
+      "collected": "2026-08-02",
+      "legal_basis": "Publicly posted; collected under carrier claims-investigation policy",
+      "policy_status": "review",
+      "policy_note": "Activity photos need corroboration and context; cannot be the sole basis for termination."
+    },
+    {
+      "id": "S2",
+      "claim_id": "MIG-LTD-25-0342",
+      "source_type": "Public registry",
+      "description": "Business director listing",
+      "keywords": [
+        "landscaping business",
+        "director of an active"
+      ],
+      "collected": "2026-05-15",
+      "legal_basis": "Public government registry",
+      "policy_status": "allowed",
+      "policy_note": "Allowed. Verify current status and filing history before relying on it."
+    },
+    {
+      "id": "S3",
+      "claim_id": "MIG-LTD-23-0881",
+      "source_type": "Social media (vendor capture)",
+      "description": "5 km run post",
+      "keywords": [
+        "5 km run",
+        "social media activity"
+      ],
+      "collected": "2026-08-25",
+      "legal_basis": "Vendor capture; source account privacy setting not documented",
+      "policy_status": "blocked",
+      "policy_note": "Blocked. No documented legal basis for this source, and the activity date predates the claim."
+    },
+    {
+      "id": "S4",
+      "claim_id": "MIG-LTD-25-0612",
+      "source_type": "Data broker (gym check-ins)",
+      "description": "Gym check-in history",
+      "keywords": [
+        "gym attendance",
+        "gym"
+      ],
+      "collected": "2026-09-01",
+      "legal_basis": "Purchased from data broker; consent for insurance use not documented",
+      "policy_status": "blocked",
+      "policy_note": "Blocked. Broker data without documented consent for this purpose."
+    },
+    {
+      "id": "S5",
+      "claim_id": "MIG-LTD-24-0933",
+      "source_type": "Social media (vendor capture)",
+      "description": "'Back on the road' truck cab post",
+      "keywords": [
+        "social media activity",
+        "back on the road"
+      ],
+      "collected": "2026-10-14",
+      "legal_basis": "Public post captured by vendor",
+      "policy_status": "review",
+      "policy_note": "Review the full post and context before relying on it; cannot be the sole basis for termination."
+    },
+    {
+      "id": "S6",
+      "claim_id": "MIG-STD-26-0203",
+      "source_type": "Employment verification",
+      "description": "New employer confirmation",
+      "keywords": [
+        "new employer",
+        "worked full time"
+      ],
+      "collected": "2026-11-12",
+      "legal_basis": "Verified with claimant's signed consent",
+      "policy_status": "allowed",
+      "policy_note": "Allowed. Consent on file."
+    }
   ]
 }

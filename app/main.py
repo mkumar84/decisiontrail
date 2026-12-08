@@ -24,6 +24,12 @@ app.add_middleware(CORSMiddleware, allow_origins=os.getenv("CORS_ORIGINS", "*").
 @app.on_event("startup")
 def startup():
     init_db()
+    from .seed import seed_if_empty
+    s = SessionLocal()
+    try:
+        seed_if_empty(s)
+    finally:
+        s.close()
 
 
 def db():
@@ -156,39 +162,47 @@ class SignoffIn(BaseModel):
 
 @app.post("/claims/{claim_id}/signoff")
 def signoff(claim_id: str, body: SignoffIn, s: Session = Depends(db)):
+    return create_record(s, claim_id, body.examiner, body.decision, body.letter, body.rationale)
+
+
+def create_record(s, claim_id, examiner, decision, letter, rationale, decided_at=None, source="live"):
+    """Run the release gate and seal a decision into the hash chain. Used by sign-off and by the demo seed."""
     c = claim_or_404(claim_id)
-    events = events_for(s, claim_id, body.examiner)
-    adverse_outcome = c["adverse"] and body.decision == "proceed"
-    g = logic.evaluate_gate(c, events, body.letter, body.rationale) if adverse_outcome else {"applies": False, "passed": True, "checks": [], "warnings": [],
-                                                                                         "signals": {"draft_delta": logic.draft_delta(c["ai_draft"], body.letter), "contrary_dwell_seconds": 0, "findings_opened": sorted({e["finding_id"] for e in events if e["finding_id"]}), "rationale_overlap_pct": 0}}
+    events = events_for(s, claim_id, examiner)
+    adverse_outcome = c["adverse"] and decision == "proceed"
+    g = logic.evaluate_gate(c, events, letter, rationale) if adverse_outcome else {"applies": False, "passed": True, "checks": [], "warnings": [],
+                                                                                 "signals": {"draft_delta": logic.draft_delta(c["ai_draft"], letter), "contrary_dwell_seconds": 0, "findings_opened": sorted({e["finding_id"] for e in events if e["finding_id"]}), "rationale_overlap_pct": 0}}
     if adverse_outcome and not g["passed"]:
         raise HTTPException(409, {"message": "Release gate not passed", "gate": g})
 
     prev = s.execute(select(DecisionRecord).order_by(DecisionRecord.id.desc())).scalars().first()
     prev_hash = prev.hash if prev else logic.GENESIS
-    n = (prev.id if prev else 0) + 1
+    count = s.query(DecisionRecord).count()
     balance = logic.evidence_balance(c)
     payload = {
         "claim_id": claim_id,
         "claimant": c["claimant"],
         "proposed_action": c["proposed_action"],
         "adverse": adverse_outcome,
-        "decision": body.decision,
-        "examiner": body.examiner,
-        "decided_at": datetime.now(timezone.utc).isoformat(),
-        "rationale": body.rationale,
-        "final_letter": body.letter,
+        "decision": decision,
+        "examiner": examiner,
+        "decided_at": (decided_at or datetime.now(timezone.utc)).isoformat(),
+        "source": source,
+        "rationale": rationale,
+        "final_letter": letter,
         "ai_draft": c["ai_draft"],
         "evidence_viewed": g["signals"]["findings_opened"],
         "evidence_for_claimant": [f["id"] for f in balance["for_claimant"]],
         "evidence_against_claimant": [f["id"] for f in balance["against_claimant"]],
         "gate": g,
-        "outside_data": logic.ledger(claim_id, {claim_id: body.letter}),
+        "outside_data": logic.ledger(claim_id, {claim_id: letter}),
         "model": {"evidence_engine": "simulated-claims-ie-v3", "drafting_model": "simulated-drafter-2026.11", "prompt_version": "adverse-letter-v14"},
         "policy_version": logic.POLICY["version"],
     }
     h = logic.seal(prev_hash, payload)
-    rec = DecisionRecord(record_id=f"DT-{n:05d}", claim_id=claim_id, examiner=body.examiner, decision=body.decision, payload=payload, prev_hash=prev_hash, hash=h)
+    rec = DecisionRecord(record_id=f"DT-{count + 1:05d}", claim_id=claim_id, examiner=examiner, decision=decision, payload=payload, prev_hash=prev_hash, hash=h)
+    if decided_at:
+        rec.created_at = decided_at
     s.add(rec)
     s.commit()
     return record_dict(rec)
@@ -235,6 +249,7 @@ def packet(record_id: str, s: Session = Depends(db)):
         f"Meridian Insurance Group (fictional) | Claim {r.claim_id} | {p['claimant']}",
         f"Decided {p['decided_at']} by {p['examiner']} | Decision: {p['decision']} | Policy {p['policy_version']}",
         f"Record hash `{r.hash}` (previous `{r.prev_hash[:16]}...`)",
+        *(["Seeded example decision for the demo (synthetic)."] if p.get("source") == "seeded example" else []),
         "",
         "## Examiner rationale",
         p["rationale"] or "(none)",
@@ -301,8 +316,10 @@ def get_ledger():
 
 @app.post("/demo/reset")
 def reset(s: Session = Depends(db)):
-    """Clear live review events, drafts and records so the demo can be replayed."""
+    """Restore the demo to its starting state: clear live reviews, then re-seed the example decisions."""
+    from .seed import seed_if_empty
     for m in (ReviewEvent, Draft, DecisionRecord):
         s.query(m).delete()
     s.commit()
-    return {"ok": True}
+    n = seed_if_empty(s)
+    return {"ok": True, "seeded_records": n}
