@@ -6,7 +6,7 @@ MIG-LTD-25-0788) so visitors still have real work to do.
 """
 from datetime import datetime, timedelta, timezone
 
-from .db import DecisionRecord, ReviewEvent
+from .db import ContradictionResolution, DecisionRecord, ReviewEvent
 
 BASE = datetime(2026, 12, 1, 14, 0, tzinfo=timezone.utc)
 
@@ -56,6 +56,9 @@ SEEDS = [
 ]
 
 
+RESOLUTIONS = {'MIG-LTD-24-0117': [('C1', 'supports_claimant', 'The MRI is newer than the IME and shows a new herniation, so the IME is out of date.'), ('C2', 'needs_more_information', "FCE sitting was cumulative over two days with breaks; the surgeon's limit is for continuous sitting. Specialist to reconcile.")], 'MIG-LTD-25-0342': [('C1', 'supports_claimant', 'Filing history shows voluntary dissolution in November 2025, before the injury; the registry status is stale.'), ('C2', 'supports_claimant', 'The gap was a wait for the vestibular physio referral, documented in the notes.')], 'MIG-STD-26-0144': [('C1', 'supports_claimant', 'The psychiatric consult has a PHQ-9 of 22, which is a standardized objective measure the draft missed.')], 'MIG-LTD-24-0933': [('C1', 'supports_claimant', 'The second image shows him in the passenger seat on a ride-along; he is not driving.')]}
+
+
 def seed_if_empty(s):
     from .main import create_record  # local import avoids a cycle at module load
 
@@ -63,6 +66,8 @@ def seed_if_empty(s):
         return 0
     n = 0
     for d in SEEDS:
+        for cid, res, note in RESOLUTIONS.get(d["claim_id"], []):
+            s.add(ContradictionResolution(claim_id=d["claim_id"], examiner=d["examiner"], contradiction_id=cid, resolution=res, note=note))
         for fid, secs in d["opened"]:
             s.add(ReviewEvent(claim_id=d["claim_id"], examiner=d["examiner"], event_type="open_finding", finding_id=fid, seconds=secs))
         s.commit()

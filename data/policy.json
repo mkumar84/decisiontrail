@@ -1,5 +1,5 @@
 {
-  "version": "2026.12-v0.2.1",
+  "version": "2026.12-v0.3",
   "near_verbatim_threshold_pct": 95,
   "coaching_flag_near_verbatim_rate_pct": 40,
   "rationale_min_sentences": 2,
@@ -16,5 +16,35 @@
     "OSFI-E-23": "Canada: OSFI Guideline E-23 Model Risk Management (effective May 1, 2027): AI/ML model governance across the lifecycle; third-party models under B-10",
     "CCIR-FTC": "Canada: CCIR/CISRO Conduct of Insurance Business and Fair Treatment of Customers: insurer responsible for fair treatment across the product life cycle, including claims",
     "RECORD": "Litigation readiness: tamper-evident record of the human decision"
+  },
+  "rationale_similarity_alert_pct": 60,
+  "rationale_similarity_window": 20,
+  "model_inventory": [
+    {
+      "id": "simulated-claims-ie-v3",
+      "role": "Evidence extraction and citation",
+      "owner": "Claims AI platform team",
+      "risk_rating": "High",
+      "last_validated": "2026-10-15",
+      "third_party": true,
+      "third_party_note": "Vendor model; managed under OSFI B-10",
+      "approved_use": "Extract and cite findings from claim documents"
+    },
+    {
+      "id": "simulated-drafter-2026.11",
+      "role": "Adverse letter drafting",
+      "owner": "Claims AI platform team",
+      "risk_rating": "High",
+      "last_validated": "2026-11-20",
+      "third_party": true,
+      "third_party_note": "Vendor model; managed under OSFI B-10",
+      "approved_use": "Draft letters for examiner review; never sent without sign-off"
+    }
+  ],
+  "prompt_versions": {
+    "adverse-letter-v14": {
+      "approved": "2026-11-20",
+      "model": "simulated-drafter-2026.11"
+    }
   }
 }

@@ -14,7 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from . import logic
-from .db import DecisionRecord, Draft, ReviewEvent, SessionLocal, init_db
+from .db import ContradictionResolution, DecisionRecord, Draft, ReviewEvent, SessionLocal, init_db
 
 app = FastAPI(title="DecisionTrail API", version="0.1.0",
               description="Proves meaningful human review of AI-assisted adverse claim decisions. Synthetic data for the fictional Meridian Insurance Group.")
@@ -50,6 +50,21 @@ def claim_or_404(claim_id):
 def events_for(s, claim_id, examiner):
     rows = s.execute(select(ReviewEvent).where(ReviewEvent.claim_id == claim_id, ReviewEvent.examiner == examiner)).scalars().all()
     return [{"event_type": r.event_type, "finding_id": r.finding_id, "document_id": r.document_id, "seconds": r.seconds} for r in rows]
+
+
+def resolutions_for(s, claim_id, examiner):
+    rows = s.execute(select(ContradictionResolution).where(ContradictionResolution.claim_id == claim_id, ContradictionResolution.examiner == examiner).order_by(ContradictionResolution.id)).scalars().all()
+    return {r.contradiction_id: {"resolution": r.resolution, "note": r.note} for r in rows}
+
+
+def priors_for(s, examiner, exclude_claim=None):
+    rows = s.execute(select(DecisionRecord).where(DecisionRecord.examiner == examiner).order_by(DecisionRecord.id.desc()).limit(logic.POLICY["rationale_similarity_window"])).scalars().all()
+    return [(r.record_id, r.payload.get("rationale", "")) for r in rows if r.claim_id != exclude_claim]
+
+
+def gate_for(s, c, examiner, letter, rationale):
+    return logic.evaluate_gate(c, events_for(s, c["id"], examiner), letter, rationale,
+                               priors=priors_for(s, examiner, c["id"]), resolutions=resolutions_for(s, c["id"], examiner))
 
 
 def latest_draft(s, claim_id, examiner):
@@ -137,7 +152,7 @@ def review_state(claim_id: str, examiner: str, s: Session = Depends(db)):
     d = latest_draft(s, claim_id, examiner)
     letter = d.letter if d else c["ai_draft"]
     rationale = d.rationale if d else ""
-    gate = logic.evaluate_gate(c, events_for(s, claim_id, examiner), letter, rationale)
+    gate = gate_for(s, c, examiner, letter, rationale)
     return {"claim_id": claim_id, "examiner": examiner, "ai_draft": c["ai_draft"], "letter": letter, "rationale": rationale, "gate": gate}
 
 
@@ -150,7 +165,23 @@ class GateIn(BaseModel):
 @app.post("/claims/{claim_id}/gate")
 def gate(claim_id: str, g: GateIn, s: Session = Depends(db)):
     c = claim_or_404(claim_id)
-    return logic.evaluate_gate(c, events_for(s, claim_id, g.examiner), g.letter, g.rationale)
+    return gate_for(s, c, g.examiner, g.letter, g.rationale)
+
+
+class ResolutionIn(BaseModel):
+    examiner: str
+    resolution: Literal["supports_claimant", "supports_ai_draft", "needs_more_information"]
+    note: str
+
+
+@app.post("/claims/{claim_id}/contradictions/{contradiction_id}/resolve")
+def resolve_contradiction(claim_id: str, contradiction_id: str, r: ResolutionIn, s: Session = Depends(db)):
+    c = claim_or_404(claim_id)
+    if contradiction_id not in {x["id"] for x in c.get("contradictions", [])}:
+        raise HTTPException(404, "Unknown contradiction")
+    s.add(ContradictionResolution(claim_id=claim_id, contradiction_id=contradiction_id, **r.model_dump()))
+    s.commit()
+    return {"ok": True, "contradictions": logic.contradiction_status(c, resolutions_for(s, claim_id, r.examiner))}
 
 
 class SignoffIn(BaseModel):
@@ -170,8 +201,17 @@ def create_record(s, claim_id, examiner, decision, letter, rationale, decided_at
     c = claim_or_404(claim_id)
     events = events_for(s, claim_id, examiner)
     adverse_outcome = c["adverse"] and decision == "proceed"
-    g = logic.evaluate_gate(c, events, letter, rationale) if adverse_outcome else {"applies": False, "passed": True, "checks": [], "warnings": [],
-                                                                                 "signals": {"draft_delta": logic.draft_delta(c["ai_draft"], letter), "contrary_dwell_seconds": 0, "findings_opened": sorted({e["finding_id"] for e in events if e["finding_id"]}), "rationale_overlap_pct": 0}}
+    resolutions = resolutions_for(s, claim_id, examiner)
+    if adverse_outcome:
+        g = gate_for(s, c, examiner, letter, rationale)
+    else:
+        g = {"applies": False, "passed": True, "checks": [], "warnings": [],
+             "signals": {"draft_delta": logic.draft_delta(c["ai_draft"], letter), "contrary_dwell_seconds": 0,
+                         "findings_opened": sorted({e["finding_id"] for e in events if e["finding_id"]}),
+                         "rationale_overlap_pct": logic.rationale_overlap_with_draft(rationale, c["ai_draft"]),
+                         "rationale_similarity": logic.rationale_similarity(rationale, priors_for(s, examiner, claim_id)),
+                         "draft_statements": logic.draft_check(c, letter),
+                         "contradictions": logic.contradiction_status(c, resolutions)}}
     if adverse_outcome and not g["passed"]:
         raise HTTPException(409, {"message": "Release gate not passed", "gate": g})
 
@@ -233,6 +273,20 @@ def record(record_id: str, s: Session = Depends(db)):
     return record_dict(r)
 
 
+def osfi_for(s, r):
+    ex = [record_dict(x) for x in s.execute(select(DecisionRecord).where(DecisionRecord.examiner == r.examiner, DecisionRecord.id <= r.id)).scalars().all()]
+    return logic.osfi_view(r.payload, ex)
+
+
+@app.get("/records/{record_id}/osfi-view")
+def osfi_view(record_id: str, s: Session = Depends(db)):
+    """What an OSFI E-23 reviewer is likely to pull first from this record (illustrative)."""
+    r = s.execute(select(DecisionRecord).where(DecisionRecord.record_id == record_id)).scalars().first()
+    if not r:
+        raise HTTPException(404, "Unknown record")
+    return osfi_for(s, r)
+
+
 @app.get("/records/{record_id}/packet", response_class=PlainTextResponse)
 def packet(record_id: str, s: Session = Depends(db)):
     """Exam and litigation packet as Markdown, mapped to controls."""
@@ -250,6 +304,9 @@ def packet(record_id: str, s: Session = Depends(db)):
         f"Decided {p['decided_at']} by {p['examiner']} | Decision: {p['decision']} | Policy {p['policy_version']}",
         f"Record hash `{r.hash}` (previous `{r.prev_hash[:16]}...`)",
         *(["Seeded example decision for the demo (synthetic)."] if p.get("source") == "seeded example" else []),
+        "",
+        "## OSFI E-23 view (illustrative)",
+        *osfi_lines(osfi_for(s, r)),
         "",
         "## Examiner rationale",
         p["rationale"] or "(none)",
@@ -288,6 +345,24 @@ def packet(record_id: str, s: Session = Depends(db)):
     return "\n".join(lines)
 
 
+def osfi_lines(v):
+    m = v["1_model_identity"]
+    out = ["Model identity:"]
+    for x in m["models"]:
+        out.append(f"- {x['model_id']}: {x.get('role', 'not in inventory')}, risk rating {x.get('risk_rating', 'n/a')}, last validated {x.get('last_validated', 'n/a')}, {x.get('third_party_note', '')}")
+    out.append(f"- Prompt {m['prompt_version']} approved: {'yes' if m['prompt_approved'] else 'no'}; policy {m['policy_version']}")
+    e = v["2_effective_challenge"]
+    out += ["Effective challenge:",
+            f"- Outcome differs from AI proposal: {'yes' if e['outcome_differs_from_ai_proposal'] else 'no'} ({e['decision']})",
+            f"- AI draft unchanged: {e['ai_draft_unchanged_pct']}%; rationale copied from AI: {e['rationale_copied_from_ai_pct']}%",
+            f"- Evidence for claimant viewed: {e['evidence_for_claimant_viewed']}; contradictions resolved: {e['contradictions_resolved']}",
+            f"- AI statements flagged: {e['ai_statements_flagged']}; removed from letter: {e['flagged_statements_removed']}"]
+    mo = v["3_monitoring"]
+    out += ["Monitoring (this examiner, adverse sign-offs to date):",
+            f"- Sign-offs: {mo['examiner_adverse_signoffs']}; near-verbatim rate: {mo['examiner_near_verbatim_rate_pct']}%; max rationale similarity: {mo['examiner_max_rationale_similarity_pct']}%"]
+    return out
+
+
 # ---------- Analytics ----------
 @app.get("/analytics/team")
 def team():
@@ -318,7 +393,7 @@ def get_ledger():
 def reset(s: Session = Depends(db)):
     """Restore the demo to its starting state: clear live reviews, then re-seed the example decisions."""
     from .seed import seed_if_empty
-    for m in (ReviewEvent, Draft, DecisionRecord):
+    for m in (ReviewEvent, Draft, DecisionRecord, ContradictionResolution):
         s.query(m).delete()
     s.commit()
     n = seed_if_empty(s)

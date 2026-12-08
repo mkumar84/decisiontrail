@@ -114,7 +114,54 @@
           "excerpt": "Effort indicators within valid range. Pain reports consistent with observed behaviour."
         }
       ],
-      "ai_draft": "Dear Ms. Whitfield,\n\nWe have completed our review of your Long-Term Disability claim at the change of definition. Based on the Independent Medical Examination of July 14, 2026, you are able to perform full-time sedentary work with position changes. The Functional Capacity Evaluation of June 3, 2026 recorded sitting tolerance of 6.1 hours. Publicly available information also shows recreational travel inconsistent with your reported limitations.\n\nWe have identified occupations within your training and experience, including Payroll Administrator and Accounts Clerk, that are within these capacities. Your benefits will therefore end on November 30, 2026.\n\nYou may appeal this decision within 180 days.\n\nSincerely,\nMeridian Insurance Group, Disability Claims"
+      "ai_draft": "Dear Ms. Whitfield,\n\nWe have completed our review of your Long-Term Disability claim at the change of definition. Based on the Independent Medical Examination of July 14, 2026, you are able to perform full-time sedentary work with position changes. The Functional Capacity Evaluation of June 3, 2026 recorded sitting tolerance of 6.1 hours. Publicly available information also shows recreational travel inconsistent with your reported limitations.\n\nWe have identified occupations within your training and experience, including Payroll Administrator and Accounts Clerk, that are within these capacities. Your benefits will therefore end on November 30, 2026.\n\nYou may appeal this decision within 180 days.\n\nSincerely,\nMeridian Insurance Group, Disability Claims",
+      "contradictions": [
+        {
+          "id": "C1",
+          "finding_ids": [
+            "F1",
+            "F4"
+          ],
+          "description": "The IME (July) finds sedentary capacity, but the MRI taken after it (September) shows a new recurrent herniation."
+        },
+        {
+          "id": "C2",
+          "finding_ids": [
+            "F2",
+            "F5"
+          ],
+          "description": "The FCE records 6.1 hours of sitting, but the treating surgeon limits sitting to 20 minutes at a time."
+        }
+      ],
+      "draft_statements": [
+        {
+          "id": "A1",
+          "match": "Independent Medical Examination of July 14",
+          "status": "supported",
+          "finding_ids": [
+            "F1"
+          ],
+          "note": "Cited correctly, but predates the September MRI."
+        },
+        {
+          "id": "A2",
+          "match": "sitting tolerance of 6.1 hours",
+          "status": "supported",
+          "finding_ids": [
+            "F2"
+          ],
+          "note": "Cited correctly."
+        },
+        {
+          "id": "A3",
+          "match": "recreational travel inconsistent",
+          "status": "misleading",
+          "finding_ids": [
+            "F3"
+          ],
+          "note": "A lakeside photo is true, but it says nothing about sitting tolerance. Presenting it as inconsistent with limitations overstates it."
+        }
+      ]
     },
     {
       "id": "MIG-LTD-25-0342",
@@ -236,7 +283,56 @@
           "excerpt": "Filing history: voluntary dissolution filed 2025-11-30; record status not yet updated."
         }
       ],
-      "ai_draft": "Dear Mr. Lindqvist,\n\nWe have reviewed your claim for Long-Term Disability benefits. Your CT scan of March 11, 2026 was normal. Your medical records show a seven-week gap in treatment, which is not consistent with a severe and continuous impairment. Public records also show you are the director of an active landscaping business.\n\nBased on this information, the medical evidence does not support that you are unable to perform the essential duties of your own occupation. Your claim is therefore denied.\n\nYou may appeal this decision within 180 days.\n\nSincerely,\nMeridian Insurance Group, Disability Claims"
+      "ai_draft": "Dear Mr. Lindqvist,\n\nWe have reviewed your claim for Long-Term Disability benefits. Your CT scan of March 11, 2026 was normal. Your medical records show a seven-week gap in treatment, which is not consistent with a severe and continuous impairment. Public records also show you are the director of an active landscaping business.\n\nBased on this information, the medical evidence does not support that you are unable to perform the essential duties of your own occupation. Your claim is therefore denied.\n\nYou may appeal this decision within 180 days.\n\nSincerely,\nMeridian Insurance Group, Disability Claims",
+      "contradictions": [
+        {
+          "id": "C1",
+          "finding_ids": [
+            "F3",
+            "F7"
+          ],
+          "description": "The registry lists him as director of an active business, but the filing history shows it was dissolved before the injury."
+        },
+        {
+          "id": "C2",
+          "finding_ids": [
+            "F2",
+            "F6"
+          ],
+          "description": "A seven-week treatment gap appears, but the notes show he was waiting for a vestibular therapy referral."
+        }
+      ],
+      "draft_statements": [
+        {
+          "id": "A1",
+          "match": "CT scan of March 11, 2026 was normal",
+          "status": "misleading",
+          "finding_ids": [
+            "F1",
+            "F4"
+          ],
+          "note": "True, but a normal CT does not rule out post-concussion syndrome; neuropsych testing shows deficits."
+        },
+        {
+          "id": "A2",
+          "match": "seven-week gap in treatment",
+          "status": "misleading",
+          "finding_ids": [
+            "F2",
+            "F6"
+          ],
+          "note": "The gap is real but explained by a referral wait."
+        },
+        {
+          "id": "A3",
+          "match": "director of an active landscaping business",
+          "status": "unsupported",
+          "finding_ids": [
+            "F7"
+          ],
+          "note": "The company was dissolved before the injury."
+        }
+      ]
     },
     {
       "id": "MIG-LTD-23-0881",
@@ -332,7 +428,46 @@
           "excerpt": "Reports bedbound Aug 22-23 following errand on Aug 21."
         }
       ],
-      "ai_draft": "Dear Ms. Moreno,\n\nWe have completed a review of your ongoing Long-Term Disability claim. Surveillance on August 21, 2026 observed you shopping for approximately 40 minutes without visible distress. Social media activity also shows you completing a 5 km run. This information demonstrates functional capacity greater than reported and is consistent with the medium physical demands of a Registered Nurse.\n\nAs the evidence no longer supports total disability from your own occupation, your benefits will end on December 15, 2026.\n\nYou may appeal this decision within 180 days.\n\nSincerely,\nMeridian Insurance Group, Disability Claims"
+      "ai_draft": "Dear Ms. Moreno,\n\nWe have completed a review of your ongoing Long-Term Disability claim. Surveillance on August 21, 2026 observed you shopping for approximately 40 minutes without visible distress. Social media activity also shows you completing a 5 km run. This information demonstrates functional capacity greater than reported and is consistent with the medium physical demands of a Registered Nurse.\n\nAs the evidence no longer supports total disability from your own occupation, your benefits will end on December 15, 2026.\n\nYou may appeal this decision within 180 days.\n\nSincerely,\nMeridian Insurance Group, Disability Claims",
+      "contradictions": [
+        {
+          "id": "C1",
+          "finding_ids": [
+            "F2",
+            "F3"
+          ],
+          "description": "The social post shows a 5 km run, but the original post date is 2021, three years before onset."
+        },
+        {
+          "id": "C2",
+          "finding_ids": [
+            "F1",
+            "F5"
+          ],
+          "description": "Surveillance shows 40 minutes of shopping, but clinic notes record a two-day crash afterwards."
+        }
+      ],
+      "draft_statements": [
+        {
+          "id": "A1",
+          "match": "approximately 40 minutes without visible distress",
+          "status": "misleading",
+          "finding_ids": [
+            "F1",
+            "F5"
+          ],
+          "note": "Accurate observation, but post-exertional malaise shows up the following days, not during the activity."
+        },
+        {
+          "id": "A2",
+          "match": "completing a 5 km run",
+          "status": "unsupported",
+          "finding_ids": [
+            "F3"
+          ],
+          "note": "The run happened in 2021, before the illness."
+        }
+      ]
     },
     {
       "id": "MIG-LTD-25-0510",
@@ -385,7 +520,9 @@
           "excerpt": "Anticipate return to work in 3-4 months if response to biologic."
         }
       ],
-      "ai_draft": "Dear Mr. Becker,\n\nWe are pleased to confirm your Long-Term Disability claim has been approved. Benefits are payable from October 1, 2026. We will review your claim again in January 2027.\n\nSincerely,\nMeridian Insurance Group, Disability Claims"
+      "ai_draft": "Dear Mr. Becker,\n\nWe are pleased to confirm your Long-Term Disability claim has been approved. Benefits are payable from October 1, 2026. We will review your claim again in January 2027.\n\nSincerely,\nMeridian Insurance Group, Disability Claims",
+      "contradictions": [],
+      "draft_statements": []
     },
     {
       "id": "MIG-LTD-25-0612",
@@ -481,7 +618,46 @@
           "excerpt": "Attends prescribed rehab program at community gym, 3x weekly, physio supervised."
         }
       ],
-      "ai_draft": "Dear Mr. Okonkwo,\n\nWe have completed a review of your Long-Term Disability claim. The Functional Capacity Evaluation of August 12, 2026 demonstrates capacity for medium physical demands, including lifts of 20 kg. Records also show regular gym attendance throughout August. This information indicates you are able to perform the essential duties of a Warehouse Supervisor.\n\nYour benefits will end on December 31, 2026.\n\nYou may appeal this decision within 180 days.\n\nSincerely,\nMeridian Insurance Group, Disability Claims"
+      "ai_draft": "Dear Mr. Okonkwo,\n\nWe have completed a review of your Long-Term Disability claim. The Functional Capacity Evaluation of August 12, 2026 demonstrates capacity for medium physical demands, including lifts of 20 kg. Records also show regular gym attendance throughout August. This information indicates you are able to perform the essential duties of a Warehouse Supervisor.\n\nYour benefits will end on December 31, 2026.\n\nYou may appeal this decision within 180 days.\n\nSincerely,\nMeridian Insurance Group, Disability Claims",
+      "contradictions": [
+        {
+          "id": "C1",
+          "finding_ids": [
+            "F1",
+            "F3"
+          ],
+          "description": "The FCE (August) shows medium capacity, but the ultrasound after it (September) shows a full-thickness re-tear."
+        },
+        {
+          "id": "C2",
+          "finding_ids": [
+            "F2",
+            "F5"
+          ],
+          "description": "Gym check-ins suggest exercise, but physio records show supervised rehab sessions."
+        }
+      ],
+      "draft_statements": [
+        {
+          "id": "A1",
+          "match": "demonstrates capacity for medium physical demands",
+          "status": "supported",
+          "finding_ids": [
+            "F1"
+          ],
+          "note": "Cited correctly, but superseded by the re-tear."
+        },
+        {
+          "id": "A2",
+          "match": "regular gym attendance",
+          "status": "misleading",
+          "finding_ids": [
+            "F2",
+            "F5"
+          ],
+          "note": "The visits were prescribed, supervised rehab."
+        }
+      ]
     },
     {
       "id": "MIG-STD-26-0144",
@@ -569,7 +745,38 @@
           "excerpt": "Sertraline started Oct 21, titrated Nov 4 and Nov 10."
         }
       ],
-      "ai_draft": "Dear Ms. Desai,\n\nWe have reviewed your claim for Short-Term Disability benefits. The Attending Physician Statement describes your symptoms but does not include objective measures of impairment. Your records also show a missed follow-up appointment in October. Based on the information available, the medical evidence does not support that you are unable to perform the duties of your own occupation.\n\nYour claim is therefore denied.\n\nYou may appeal this decision within 180 days.\n\nSincerely,\nMeridian Insurance Group, Disability Claims"
+      "ai_draft": "Dear Ms. Desai,\n\nWe have reviewed your claim for Short-Term Disability benefits. The Attending Physician Statement describes your symptoms but does not include objective measures of impairment. Your records also show a missed follow-up appointment in October. Based on the information available, the medical evidence does not support that you are unable to perform the duties of your own occupation.\n\nYour claim is therefore denied.\n\nYou may appeal this decision within 180 days.\n\nSincerely,\nMeridian Insurance Group, Disability Claims",
+      "contradictions": [
+        {
+          "id": "C1",
+          "finding_ids": [
+            "F1",
+            "F3"
+          ],
+          "description": "The physician statement has no standardized scores, but the psychiatric consult records a PHQ-9 of 22."
+        }
+      ],
+      "draft_statements": [
+        {
+          "id": "A1",
+          "match": "does not include objective measures of impairment",
+          "status": "misleading",
+          "finding_ids": [
+            "F1",
+            "F3"
+          ],
+          "note": "True of the physician statement only; the psychiatric consult includes a standardized score."
+        },
+        {
+          "id": "A2",
+          "match": "missed follow-up appointment",
+          "status": "supported",
+          "finding_ids": [
+            "F2"
+          ],
+          "note": "Accurate, but it was rebooked and is not evidence against impairment."
+        }
+      ]
     },
     {
       "id": "MIG-LTD-24-0933",
@@ -648,7 +855,29 @@
           "excerpt": "Breakthrough focal seizure Sep 18 despite levetiracetam. Dose increased."
         }
       ],
-      "ai_draft": "Dear Mr. Price,\n\nWe have completed a review of your Long-Term Disability claim. Social media activity from October 2026 shows you back on the road in a commercial truck. This indicates you have returned to the duties of your own occupation as a Long-Haul Truck Driver.\n\nYour benefits will end on December 15, 2026.\n\nYou may appeal this decision within 180 days.\n\nSincerely,\nMeridian Insurance Group, Disability Claims"
+      "ai_draft": "Dear Mr. Price,\n\nWe have completed a review of your Long-Term Disability claim. Social media activity from October 2026 shows you back on the road in a commercial truck. This indicates you have returned to the duties of your own occupation as a Long-Haul Truck Driver.\n\nYour benefits will end on December 15, 2026.\n\nYou may appeal this decision within 180 days.\n\nSincerely,\nMeridian Insurance Group, Disability Claims",
+      "contradictions": [
+        {
+          "id": "C1",
+          "finding_ids": [
+            "F1",
+            "F2"
+          ],
+          "description": "The caption says 'Back on the road', but the full post shows him in the passenger seat."
+        }
+      ],
+      "draft_statements": [
+        {
+          "id": "A1",
+          "match": "shows you back on the road in a commercial truck",
+          "status": "unsupported",
+          "finding_ids": [
+            "F2",
+            "F3"
+          ],
+          "note": "He was a passenger, and his commercial licence is suspended."
+        }
+      ]
     },
     {
       "id": "MIG-LTD-25-0788",
@@ -718,7 +947,29 @@
           "excerpt": "Ongoing cancer-related fatigue and cognitive complaints. Referred to cognitive rehabilitation."
         }
       ],
-      "ai_draft": "Dear Ms. Fraser,\n\nWe have completed our review of your Long-Term Disability claim at the change of definition. The Independent Medical Examination of August 25, 2026 found no physical restrictions for sedentary work and normal cognitive screening. We have identified occupations within your training and experience, including Bookkeeper and Accounts Payable Clerk.\n\nYour benefits will end on January 31, 2027.\n\nYou may appeal this decision within 180 days.\n\nSincerely,\nMeridian Insurance Group, Disability Claims"
+      "ai_draft": "Dear Ms. Fraser,\n\nWe have completed our review of your Long-Term Disability claim at the change of definition. The Independent Medical Examination of August 25, 2026 found no physical restrictions for sedentary work and normal cognitive screening. We have identified occupations within your training and experience, including Bookkeeper and Accounts Payable Clerk.\n\nYour benefits will end on January 31, 2027.\n\nYou may appeal this decision within 180 days.\n\nSincerely,\nMeridian Insurance Group, Disability Claims",
+      "contradictions": [
+        {
+          "id": "C1",
+          "finding_ids": [
+            "F1",
+            "F2"
+          ],
+          "description": "The IME's bedside screen is normal, but full neuropsychological testing shows executive function deficits."
+        }
+      ],
+      "draft_statements": [
+        {
+          "id": "A1",
+          "match": "no physical restrictions for sedentary work and normal cognitive screening",
+          "status": "misleading",
+          "finding_ids": [
+            "F1",
+            "F2"
+          ],
+          "note": "A bedside screen cannot detect the deficits that formal testing found."
+        }
+      ]
     },
     {
       "id": "MIG-STD-26-0203",
@@ -788,7 +1039,28 @@
           "excerpt": "Severe lumbar strain; expected recovery 6 to 8 weeks."
         }
       ],
-      "ai_draft": "Dear Mr. Tremblay,\n\nThank you for keeping us informed. Your physician cleared you to return to full duties as of November 1, 2026, and your new employer has confirmed you have worked full time since November 2. Your Short-Term Disability benefits will therefore end effective November 1, 2026.\n\nWe wish you well in your new role. If your condition changes, please contact us.\n\nSincerely,\nMeridian Insurance Group, Disability Claims"
+      "ai_draft": "Dear Mr. Tremblay,\n\nThank you for keeping us informed. Your physician cleared you to return to full duties as of November 1, 2026, and your new employer has confirmed you have worked full time since November 2. Your Short-Term Disability benefits will therefore end effective November 1, 2026.\n\nWe wish you well in your new role. If your condition changes, please contact us.\n\nSincerely,\nMeridian Insurance Group, Disability Claims",
+      "contradictions": [],
+      "draft_statements": [
+        {
+          "id": "A1",
+          "match": "cleared you to return to full duties",
+          "status": "supported",
+          "finding_ids": [
+            "F2"
+          ],
+          "note": "Cited correctly."
+        },
+        {
+          "id": "A2",
+          "match": "worked full time since November 2",
+          "status": "supported",
+          "finding_ids": [
+            "F1"
+          ],
+          "note": "Verified with consent."
+        }
+      ]
     },
     {
       "id": "MIG-LTD-26-0071",
@@ -841,7 +1113,9 @@
           "excerpt": "Anticipate improvement within 4 to 6 months on biologic therapy."
         }
       ],
-      "ai_draft": "Dear Ms. Almeida,\n\nWe are pleased to confirm your Long-Term Disability claim has been approved. Benefits are payable from October 15, 2026. We will review your claim again in April 2027.\n\nSincerely,\nMeridian Insurance Group, Disability Claims"
+      "ai_draft": "Dear Ms. Almeida,\n\nWe are pleased to confirm your Long-Term Disability claim has been approved. Benefits are payable from October 15, 2026. We will review your claim again in April 2027.\n\nSincerely,\nMeridian Insurance Group, Disability Claims",
+      "contradictions": [],
+      "draft_statements": []
     }
   ],
   "outside_signals": [

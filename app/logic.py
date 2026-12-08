@@ -109,7 +109,44 @@ def ledger(claim_id=None, letter_by_claim=None):
 
 
 # ---------- Release gate (R2) ----------
-def evaluate_gate(claim, events, letter, rationale):
+# ---------- v0.3: AI-draft statement check ----------
+def draft_check(claim, letter):
+    """Which AI-draft statements survive into the final letter, and whether any are misleading or unsupported."""
+    text = (letter or "").lower()
+    out = []
+    for st in claim.get("draft_statements", []):
+        retained = st["match"].lower() in text
+        out.append({**st, "retained": retained, "problem": retained and st["status"] in ("misleading", "unsupported")})
+    return out
+
+
+# ---------- v0.3: rationale similarity across files ----------
+def _grams(ws, n=5):
+    return {tuple(ws[i:i + n]) for i in range(max(0, len(ws) - n + 1))}
+
+
+def rationale_similarity(rationale, priors):
+    """Highest share of this rationale's 5-grams found in one of the examiner's recent rationales."""
+    rg = _grams(words(rationale))
+    best = {"similarity_pct": 0.0, "record_id": None}
+    if not rg:
+        return best
+    for rec_id, prior in priors:
+        pct = round(len(rg & _grams(words(prior))) / len(rg) * 100, 1)
+        if pct > best["similarity_pct"]:
+            best = {"similarity_pct": pct, "record_id": rec_id}
+    return best
+
+
+def contradiction_status(claim, resolutions):
+    out = []
+    for c in claim.get("contradictions", []):
+        r = (resolutions or {}).get(c["id"])
+        out.append({**c, "resolved": bool(r and len(words(r.get("note", ""))) >= 5), "resolution": r})
+    return out
+
+
+def evaluate_gate(claim, events, letter, rationale, priors=(), resolutions=None):
     """Return gate checks for an adverse decision. Approvals pass with no friction."""
     if not claim["adverse"]:
         return {"applies": False, "passed": True, "checks": [], "warnings": []}
@@ -127,6 +164,11 @@ def evaluate_gate(claim, events, letter, rationale):
     blocked = blocked_signals_cited(claim["id"], letter)
     review = review_signals_relied_on(claim["id"], letter)
     delta = draft_delta(claim["ai_draft"], letter)
+    statements = draft_check(claim, letter)
+    problems = [st for st in statements if st["problem"]]
+    contradictions = contradiction_status(claim, resolutions)
+    unresolved = [c["id"] for c in contradictions if not c["resolved"]]
+    similar = rationale_similarity(rationale, priors)
     p = POLICY
 
     checks = [
@@ -140,6 +182,12 @@ def evaluate_gate(claim, events, letter, rationale):
         {"id": "G3", "name": "No blocked outside data relied on", "passed": not blocked,
          "detail": "Letter relies on no blocked outside source." if not blocked else f"Remove reliance on blocked source(s): {', '.join(blocked)}.",
          "control": "US: Colorado SB21-169 / Reg. 10-1-1 (external consumer data) · Canada: CCIR/CISRO fair treatment"},
+        {"id": "G4", "name": "Contradictions resolved", "passed": not unresolved,
+         "detail": "Every contradiction in the file has a recorded resolution." if contradictions and not unresolved else ("No contradictions in this file." if not contradictions else f"Record how you resolved: {', '.join(unresolved)}."),
+         "control": "Canada: OSFI E-23 (effective challenge) · US: NAIC AI Bulletin · Litigation readiness"},
+        {"id": "G5", "name": "No misleading or unsupported AI statements kept", "passed": not problems,
+         "detail": "The letter keeps no AI statement flagged as misleading or unsupported." if not problems else "Revise or remove: " + "; ".join(f"{st['id']} ({st['status']}): \"{st['match']}\"" for st in problems) + ".",
+         "control": "Canada: CCIR/CISRO fair treatment · US: NAIC AI Bulletin (accuracy of adverse decisions)"},
     ]
     warnings = []
     if delta["near_verbatim"]:
@@ -149,12 +197,56 @@ def evaluate_gate(claim, events, letter, rationale):
     for sid in review:
         sig = next(s for s in SIGNALS if s["id"] == sid)
         warnings.append({"id": "W3", "message": f"{sid} ({sig['description']}) needs corroboration: {sig['policy_note']}"})
+    if similar["similarity_pct"] >= p["rationale_similarity_alert_pct"]:
+        warnings.append({"id": "W4", "message": f"Rationale is {similar['similarity_pct']}% the same as your rationale in {similar['record_id']}. Make sure it reflects this file."})
     return {
         "applies": True,
         "passed": all(c["passed"] for c in checks),
         "checks": checks,
         "warnings": warnings,
-        "signals": {"draft_delta": delta, "contrary_dwell_seconds": dwell, "findings_opened": sorted(opened), "rationale_overlap_pct": overlap},
+        "signals": {"draft_delta": delta, "contrary_dwell_seconds": dwell, "findings_opened": sorted(opened), "rationale_overlap_pct": overlap,
+                    "rationale_similarity": similar, "draft_statements": statements, "contradictions": contradictions},
+    }
+
+
+# ---------- v0.3: OSFI E-23 view ----------
+def osfi_view(payload, examiner_records):
+    """Lead an examiner's record with what an E-23 reviewer is likely to ask first. Synthetic demo."""
+    inv = {m["id"]: m for m in POLICY["model_inventory"]}
+    model = payload["model"]
+    models = []
+    for role_key in ("evidence_engine", "drafting_model"):
+        mid = model[role_key]
+        m = inv.get(mid)
+        models.append({"model_id": mid, "in_inventory": bool(m), **({k: m[k] for k in ("role", "owner", "risk_rating", "last_validated", "third_party", "third_party_note", "approved_use")} if m else {})})
+    prompt = POLICY.get("prompt_versions", {}).get(model["prompt_version"])
+    g = payload["gate"]
+    sig = g.get("signals", {})
+    statements = sig.get("draft_statements") or []
+    contradictions = sig.get("contradictions") or []
+    for_ids = payload["evidence_for_claimant"]
+    viewed_for = [f for f in for_ids if f in payload["evidence_viewed"]]
+    adverse_recs = [r for r in examiner_records if r["payload"]["adverse"]]
+    nv = sum(r["payload"]["gate"]["signals"]["draft_delta"]["near_verbatim"] for r in adverse_recs)
+    sims = [r["payload"]["gate"]["signals"].get("rationale_similarity", {}).get("similarity_pct", 0) for r in adverse_recs]
+    return {
+        "note": "Illustrative view built on synthetic data. Ordering reflects a likely reviewer priority, not OSFI guidance.",
+        "1_model_identity": {"models": models, "prompt_version": model["prompt_version"], "prompt_approved": bool(prompt), "policy_version": payload["policy_version"]},
+        "2_effective_challenge": {
+            "outcome_differs_from_ai_proposal": payload["decision"] != "proceed",
+            "decision": payload["decision"],
+            "ai_draft_unchanged_pct": sig.get("draft_delta", {}).get("unchanged_pct"),
+            "evidence_for_claimant_viewed": f"{len(viewed_for)} of {len(for_ids)}",
+            "contradictions_resolved": f"{sum(c['resolved'] for c in contradictions)} of {len(contradictions)}",
+            "ai_statements_flagged": sum(st["status"] != "supported" for st in statements),
+            "flagged_statements_removed": sum(st["status"] != "supported" and not st["retained"] for st in statements),
+            "rationale_copied_from_ai_pct": sig.get("rationale_overlap_pct"),
+        },
+        "3_monitoring": {
+            "examiner_adverse_signoffs": len(adverse_recs),
+            "examiner_near_verbatim_rate_pct": _rate(nv, len(adverse_recs)) if adverse_recs else None,
+            "examiner_max_rationale_similarity_pct": max(sims) if sims else None,
+        },
     }
 
 
@@ -314,7 +406,9 @@ def bias_test():
 def kpis(records):
     """Live KPIs from sealed records in this demo."""
     adverse = [r for r in records if r["payload"].get("adverse")]
+    thr = POLICY["rationale_similarity_alert_pct"]
     return {
+        "stock_rationale_pct": _rate(sum(r["payload"]["gate"].get("signals", {}).get("rationale_similarity", {}).get("similarity_pct", 0) >= thr for r in adverse), len(adverse)) if adverse else None,
         "sealed_records": len(records),
         "adverse_with_complete_record_pct": _rate(sum(r["payload"]["gate"]["passed"] for r in adverse), len(adverse)) if adverse else None,
         "near_verbatim_pct": _rate(sum(r["payload"]["gate"]["signals"]["draft_delta"]["near_verbatim"] for r in adverse), len(adverse)) if adverse else None,

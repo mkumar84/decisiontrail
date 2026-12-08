@@ -55,5 +55,17 @@ class Draft(Base):
     updated_at = Column(DateTime(timezone=True), default=now, onupdate=now)
 
 
+class ContradictionResolution(Base):
+    """How an examiner resolved a contradiction the evidence engine surfaced."""
+    __tablename__ = "contradiction_resolutions"
+    id = Column(Integer, primary_key=True)
+    claim_id = Column(String(40), index=True)
+    examiner = Column(String(20), index=True)
+    contradiction_id = Column(String(10))
+    resolution = Column(String(30))  # supports_claimant | supports_ai_draft | needs_more_information
+    note = Column(Text)
+    created_at = Column(DateTime(timezone=True), default=now)
+
+
 def init_db():
     Base.metadata.create_all(engine)

@@ -42,7 +42,7 @@ def test_gate_blocks_rubber_stamp():
     assert r.status_code == 409
     gate = r.json()["detail"]["gate"]
     failed = {ch["id"] for ch in gate["checks"] if not ch["passed"]}
-    assert failed == {"G1", "G2", "G3"}
+    assert failed == {"G1", "G2", "G3", "G4", "G5"}
     assert any(w["id"] == "W1" for w in gate["warnings"])
 
 
@@ -52,6 +52,10 @@ def test_gate_passes_after_real_review_and_record_chain():
         c.post(f"/claims/{CLAIM}/events", json={"examiner": EX, "event_type": "open_finding", "finding_id": fid, "seconds": 40})
     letter = ("Dear Ms. Moreno,\n\nAfter reviewing your file, including your two-day exercise test, we are referring your claim "
               "for an independent review of the test results. Your benefits continue in the meantime.\n\nSincerely,\nMeridian")
+    g = c.post(f"/claims/{CLAIM}/gate", json={"examiner": EX, "letter": letter, "rationale": GOOD_RATIONALE}).json()
+    assert not g["passed"] and [ch["id"] for ch in g["checks"] if not ch["passed"]] == ["G4"]
+    for cid in ("C1", "C2"):
+        c.post(f"/claims/{CLAIM}/contradictions/{cid}/resolve", json={"examiner": EX, "resolution": "supports_claimant", "note": "Checked the dates and clinic notes against the AI finding."})
     g = c.post(f"/claims/{CLAIM}/gate", json={"examiner": EX, "letter": letter, "rationale": GOOD_RATIONALE}).json()
     assert g["passed"], g
     r = c.post(f"/claims/{CLAIM}/signoff", json={"examiner": EX, "decision": "proceed", "letter": letter, "rationale": GOOD_RATIONALE})
@@ -111,4 +115,25 @@ def test_new_claims_have_balanced_traps():
     assert set(b["high_weight_for_claimant"]) == {"F2", "F3"}
     ai = c.get("/claims/MIG-LTD-25-0612").json()["ai_draft"]
     g = c.post("/claims/MIG-LTD-25-0612/gate", json={"examiner": "EX-05", "letter": ai, "rationale": ""}).json()
-    assert {ch["id"] for ch in g["checks"] if not ch["passed"]} == {"G1", "G2", "G3"}
+    assert {ch["id"] for ch in g["checks"] if not ch["passed"]} == {"G1", "G2", "G3", "G4", "G5"}
+
+
+def test_v03_similarity_and_osfi_view():
+    c = client()
+    # EX-07 reuses the stock rationale from their seeded record DT-00005 on another claim
+    prior = [r for r in c.get("/records").json() if r["record_id"] == "DT-00005"][0]["payload"]["rationale"]
+    g = c.post("/claims/MIG-LTD-25-0612/gate", json={"examiner": "EX-07", "letter": "x", "rationale": prior}).json()
+    w4 = [w for w in g["warnings"] if w["id"] == "W4"]
+    assert w4 and "DT-00005" in w4[0]["message"]
+    # misleading AI statement flagged until removed
+    ai = c.get("/claims/MIG-LTD-25-0612").json()["ai_draft"]
+    st = {x["id"]: x for x in g["signals"]["draft_statements"]}
+    g2 = c.post("/claims/MIG-LTD-25-0612/gate", json={"examiner": "EX-05", "letter": ai, "rationale": ""}).json()
+    assert [x["id"] for x in g2["signals"]["draft_statements"] if x["problem"]] == ["A2"]
+    # OSFI view on a seeded record
+    rec = [r for r in c.get("/records").json() if r["claim_id"] == "MIG-LTD-24-0933"][0]
+    v = c.get(f"/records/{rec['record_id']}/osfi-view").json()
+    assert v["1_model_identity"]["models"][1]["third_party"] is True
+    assert v["2_effective_challenge"]["contradictions_resolved"] == "1 of 1"
+    assert v["2_effective_challenge"]["outcome_differs_from_ai_proposal"] is True
+    assert "OSFI E-23 view" in c.get(f"/records/{rec['record_id']}/packet").text
